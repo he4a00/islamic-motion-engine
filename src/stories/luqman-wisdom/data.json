@@ -1,0 +1,520 @@
+{
+  "kind": "quran",
+  "id": "LuqmanWisdom",
+  "title": "وصايا لقمان لابنه",
+  "surah": 31,
+  "surahName": "لقمان",
+  "from": 17,
+  "to": 19,
+  "audio": {
+    "file": "audio/luqman-wisdom.mp3",
+    "durationMs": 55152,
+    "chapterStartMs": 0,
+    "chapterEndMs": 55152,
+    "remastered": true
+  },
+  "verses": [
+    {
+      "key": "31:17",
+      "number": 17,
+      "text": "يَـٰبُنَىَّ أَقِمِ ٱلصَّلَوٰةَ وَأْمُرْ بِٱلْمَعْرُوفِ وَٱنْهَ عَنِ ٱلْمُنكَرِ وَٱصْبِرْ عَلَىٰ مَآ أَصَابَكَ ۖ إِنَّ ذَٰلِكَ مِنْ عَزْمِ ٱلْأُمُورِ",
+      "english": "O my son, establish prayer, enjoin what is right, forbid what is wrong, and be patient over what befalls you. Indeed, [all] that is of the matters [requiring] resolve.",
+      "tafsir": "يا بنيَّ أقم الصلاة تامة بأركانها وشروطها وواجباتها، وأْمر بالمعروف، وانْه عن المنكر بلطفٍ ولينٍ وحكمة بحسب جهدك، وتحمَّل ما يصيبك من الأذى مقابل أمرك بالمعروف ونهيك عن المنكر، واعلم أن هذه الوصايا مما أمر الله به من الأمور التي ينبغي الحرص عليها.",
+      "tafsirEnglish": null,
+      "startMs": 0,
+      "endMs": 24600,
+      "words": [
+        {
+          "pos": 1,
+          "text": "يَـٰبُنَىَّ",
+          "translation": "O my son"
+        },
+        {
+          "pos": 2,
+          "text": "أَقِمِ",
+          "translation": "Establish"
+        },
+        {
+          "pos": 3,
+          "text": "ٱلصَّلَوٰةَ",
+          "translation": "the prayer"
+        },
+        {
+          "pos": 4,
+          "text": "وَأْمُرْ",
+          "translation": "and enjoin"
+        },
+        {
+          "pos": 5,
+          "text": "بِٱلْمَعْرُوفِ",
+          "translation": "[with] the right"
+        },
+        {
+          "pos": 6,
+          "text": "وَٱنْهَ",
+          "translation": "and forbid"
+        },
+        {
+          "pos": 7,
+          "text": "عَنِ",
+          "translation": "from"
+        },
+        {
+          "pos": 8,
+          "text": "ٱلْمُنكَرِ",
+          "translation": "the wrong"
+        },
+        {
+          "pos": 9,
+          "text": "وَٱصْبِرْ",
+          "translation": "and be patient"
+        },
+        {
+          "pos": 10,
+          "text": "عَلَىٰ",
+          "translation": "over"
+        },
+        {
+          "pos": 11,
+          "text": "مَآ",
+          "translation": "what"
+        },
+        {
+          "pos": 12,
+          "text": "أَصَابَكَ ۖ",
+          "translation": "befalls you"
+        },
+        {
+          "pos": 13,
+          "text": "إِنَّ",
+          "translation": "Indeed"
+        },
+        {
+          "pos": 14,
+          "text": "ذَٰلِكَ",
+          "translation": "that"
+        },
+        {
+          "pos": 15,
+          "text": "مِنْ",
+          "translation": "(is) of"
+        },
+        {
+          "pos": 16,
+          "text": "عَزْمِ",
+          "translation": "the matters requiring determination"
+        },
+        {
+          "pos": 17,
+          "text": "ٱلْأُمُورِ",
+          "translation": "the matters requiring determination"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 0,
+          "endMs": 1438
+        },
+        {
+          "pos": 2,
+          "startMs": 1438,
+          "endMs": 1977
+        },
+        {
+          "pos": 3,
+          "startMs": 1977,
+          "endMs": 3450
+        },
+        {
+          "pos": 4,
+          "startMs": 3450,
+          "endMs": 4395
+        },
+        {
+          "pos": 5,
+          "startMs": 4395,
+          "endMs": 6128
+        },
+        {
+          "pos": 6,
+          "startMs": 6128,
+          "endMs": 7073
+        },
+        {
+          "pos": 7,
+          "startMs": 7073,
+          "endMs": 7467
+        },
+        {
+          "pos": 8,
+          "startMs": 7467,
+          "endMs": 8650
+        },
+        {
+          "pos": 9,
+          "startMs": 8650,
+          "endMs": 10159
+        },
+        {
+          "pos": 10,
+          "startMs": 10159,
+          "endMs": 11355
+        },
+        {
+          "pos": 11,
+          "startMs": 11355,
+          "endMs": 12291
+        },
+        {
+          "pos": 12,
+          "startMs": 12291,
+          "endMs": 13800
+        },
+        {
+          "pos": 9,
+          "startMs": 13800,
+          "endMs": 15323
+        },
+        {
+          "pos": 10,
+          "startMs": 15323,
+          "endMs": 16531
+        },
+        {
+          "pos": 11,
+          "startMs": 16531,
+          "endMs": 17476
+        },
+        {
+          "pos": 12,
+          "startMs": 17476,
+          "endMs": 19000
+        },
+        {
+          "pos": 13,
+          "startMs": 19000,
+          "endMs": 19800
+        },
+        {
+          "pos": 14,
+          "startMs": 19800,
+          "endMs": 20969
+        },
+        {
+          "pos": 15,
+          "startMs": 20969,
+          "endMs": 21584
+        },
+        {
+          "pos": 16,
+          "startMs": 21584,
+          "endMs": 22507
+        },
+        {
+          "pos": 17,
+          "startMs": 22507,
+          "endMs": 24600
+        }
+      ]
+    },
+    {
+      "key": "31:18",
+      "number": 18,
+      "text": "وَلَا تُصَعِّرْ خَدَّكَ لِلنَّاسِ وَلَا تَمْشِ فِى ٱلْأَرْضِ مَرَحًا ۖ إِنَّ ٱللَّهَ لَا يُحِبُّ كُلَّ مُخْتَالٍ فَخُورٍ",
+      "english": "And do not turn your cheek [in contempt] toward people and do not walk through the earth exultantly. Indeed, Allāh does not like everyone self-deluded and boastful.",
+      "tafsir": "ولا تُمِلْ وجهك عن الناس إذا كلَّمتهم أو كلموك؛ احتقارًا منك لهم واستكبارًا عليهم، ولا تمش في الأرض بين الناس مختالا متبخترًا، إن الله لا يحب كل متكبر متباه في نفسه وهيئته وقوله.",
+      "tafsirEnglish": null,
+      "startMs": 24600,
+      "endMs": 41100,
+      "words": [
+        {
+          "pos": 1,
+          "text": "وَلَا",
+          "translation": "And (do) not"
+        },
+        {
+          "pos": 2,
+          "text": "تُصَعِّرْ",
+          "translation": "turn"
+        },
+        {
+          "pos": 3,
+          "text": "خَدَّكَ",
+          "translation": "your cheek"
+        },
+        {
+          "pos": 4,
+          "text": "لِلنَّاسِ",
+          "translation": "from men"
+        },
+        {
+          "pos": 5,
+          "text": "وَلَا",
+          "translation": "and (do) not"
+        },
+        {
+          "pos": 6,
+          "text": "تَمْشِ",
+          "translation": "walk"
+        },
+        {
+          "pos": 7,
+          "text": "فِى",
+          "translation": "in"
+        },
+        {
+          "pos": 8,
+          "text": "ٱلْأَرْضِ",
+          "translation": "the earth"
+        },
+        {
+          "pos": 9,
+          "text": "مَرَحًا ۖ",
+          "translation": "exultantly"
+        },
+        {
+          "pos": 10,
+          "text": "إِنَّ",
+          "translation": "Indeed"
+        },
+        {
+          "pos": 11,
+          "text": "ٱللَّهَ",
+          "translation": "Allah"
+        },
+        {
+          "pos": 12,
+          "text": "لَا",
+          "translation": "(does) not"
+        },
+        {
+          "pos": 13,
+          "text": "يُحِبُّ",
+          "translation": "like"
+        },
+        {
+          "pos": 14,
+          "text": "كُلَّ",
+          "translation": "every"
+        },
+        {
+          "pos": 15,
+          "text": "مُخْتَالٍۢ",
+          "translation": "self-conceited"
+        },
+        {
+          "pos": 16,
+          "text": "فَخُورٍۢ",
+          "translation": "boaster"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 24600,
+          "endMs": 25738
+        },
+        {
+          "pos": 2,
+          "startMs": 25738,
+          "endMs": 26876
+        },
+        {
+          "pos": 3,
+          "startMs": 26876,
+          "endMs": 27767
+        },
+        {
+          "pos": 4,
+          "startMs": 27767,
+          "endMs": 29350
+        },
+        {
+          "pos": 5,
+          "startMs": 29350,
+          "endMs": 30238
+        },
+        {
+          "pos": 6,
+          "startMs": 30238,
+          "endMs": 30817
+        },
+        {
+          "pos": 7,
+          "startMs": 30817,
+          "endMs": 31358
+        },
+        {
+          "pos": 8,
+          "startMs": 31358,
+          "endMs": 32323
+        },
+        {
+          "pos": 9,
+          "startMs": 32323,
+          "endMs": 33250
+        },
+        {
+          "pos": 10,
+          "startMs": 33250,
+          "endMs": 33989
+        },
+        {
+          "pos": 11,
+          "startMs": 33989,
+          "endMs": 35297
+        },
+        {
+          "pos": 12,
+          "startMs": 35297,
+          "endMs": 36093
+        },
+        {
+          "pos": 13,
+          "startMs": 36093,
+          "endMs": 37344
+        },
+        {
+          "pos": 14,
+          "startMs": 37344,
+          "endMs": 38083
+        },
+        {
+          "pos": 15,
+          "startMs": 38083,
+          "endMs": 39733
+        },
+        {
+          "pos": 16,
+          "startMs": 39733,
+          "endMs": 41100
+        }
+      ]
+    },
+    {
+      "key": "31:19",
+      "number": 19,
+      "text": "وَٱقْصِدْ فِى مَشْيِكَ وَٱغْضُضْ مِن صَوْتِكَ ۚ إِنَّ أَنكَرَ ٱلْأَصْوَٰتِ لَصَوْتُ ٱلْحَمِيرِ",
+      "english": "And be moderate in your pace and lower your voice; indeed, the most disagreeable of sounds is the voice of donkeys.\"",
+      "tafsir": "وتواضع في مشيك، واخفض من صوتك فلا ترفعه، إن أقبح الأصوات وأبغضها لصوت الحمير المعروفة ببلادتها وأصواتها المرتفعة.",
+      "tafsirEnglish": null,
+      "startMs": 41100,
+      "endMs": 55152,
+      "words": [
+        {
+          "pos": 1,
+          "text": "وَٱقْصِدْ",
+          "translation": "And be moderate"
+        },
+        {
+          "pos": 2,
+          "text": "فِى",
+          "translation": "in"
+        },
+        {
+          "pos": 3,
+          "text": "مَشْيِكَ",
+          "translation": "your pace"
+        },
+        {
+          "pos": 4,
+          "text": "وَٱغْضُضْ",
+          "translation": "and lower"
+        },
+        {
+          "pos": 5,
+          "text": "مِن",
+          "translation": "[of]"
+        },
+        {
+          "pos": 6,
+          "text": "صَوْتِكَ ۚ",
+          "translation": "your voice"
+        },
+        {
+          "pos": 7,
+          "text": "إِنَّ",
+          "translation": "Indeed"
+        },
+        {
+          "pos": 8,
+          "text": "أَنكَرَ",
+          "translation": "(the) harshest"
+        },
+        {
+          "pos": 9,
+          "text": "ٱلْأَصْوَٰتِ",
+          "translation": "(of all) sounds"
+        },
+        {
+          "pos": 10,
+          "text": "لَصَوْتُ",
+          "translation": "(is) surely (the) voice"
+        },
+        {
+          "pos": 11,
+          "text": "ٱلْحَمِيرِ",
+          "translation": "(of) the donkeys"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 41100,
+          "endMs": 42463
+        },
+        {
+          "pos": 2,
+          "startMs": 42463,
+          "endMs": 43121
+        },
+        {
+          "pos": 3,
+          "startMs": 43121,
+          "endMs": 44250
+        },
+        {
+          "pos": 4,
+          "startMs": 44250,
+          "endMs": 45861
+        },
+        {
+          "pos": 5,
+          "startMs": 45861,
+          "endMs": 46417
+        },
+        {
+          "pos": 6,
+          "startMs": 46417,
+          "endMs": 47750
+        },
+        {
+          "pos": 7,
+          "startMs": 47750,
+          "endMs": 48496
+        },
+        {
+          "pos": 8,
+          "startMs": 48496,
+          "endMs": 49644
+        },
+        {
+          "pos": 9,
+          "startMs": 49644,
+          "endMs": 51824
+        },
+        {
+          "pos": 10,
+          "startMs": 51824,
+          "endMs": 53201
+        },
+        {
+          "pos": 11,
+          "startMs": 53201,
+          "endMs": 55152
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+{
+  "kind": "quran",
+  "id": "KahfKhidrShip",
+  "title": "الكهف 79-81",
+  "surah": 18,
+  "surahName": "الكهف",
+  "from": 79,
+  "to": 81,
+  "audio": {
+    "file": "audio/kahf-khidr-ship.mp3",
+    "durationMs": 56064,
+    "chapterStartMs": 0,
+    "chapterEndMs": 56064,
+    "remastered": true
+  },
+  "verses": [
+    {
+      "key": "18:79",
+      "number": 79,
+      "text": "أَمَّا ٱلسَّفِينَةُ فَكَانَتْ لِمَسَـٰكِينَ يَعْمَلُونَ فِى ٱلْبَحْرِ فَأَرَدتُّ أَنْ أَعِيبَهَا وَكَانَ وَرَآءَهُم مَّلِكٌ يَأْخُذُ كُلَّ سَفِينَةٍ غَصْبًا",
+      "english": "As for the ship, it belonged to poor people working at sea. So I intended to cause defect in it as there was after them a king who seized every [good] ship by force.",
+      "tafsir": "أما السفينة التي خرقتها فإنها كانت لأناس محتاجين -لا يملكون ما يكفيهم ويسد حاجتهم- يعملون في البحر عليها سعيًا وراء الرزق، فأردت أن أعيبها بذلك الخرق؛ لأن أمامهم ملكًا يأخذ كل سفينة صالحة غصبًا من أصحابها.",
+      "tafsirEnglish": null,
+      "startMs": 0,
+      "endMs": 23500,
+      "words": [
+        {
+          "pos": 1,
+          "text": "أَمَّا",
+          "translation": "As for"
+        },
+        {
+          "pos": 2,
+          "text": "ٱلسَّفِينَةُ",
+          "translation": "the ship"
+        },
+        {
+          "pos": 3,
+          "text": "فَكَانَتْ",
+          "translation": "it was"
+        },
+        {
+          "pos": 4,
+          "text": "لِمَسَـٰكِينَ",
+          "translation": "of (the) poor people"
+        },
+        {
+          "pos": 5,
+          "text": "يَعْمَلُونَ",
+          "translation": "working"
+        },
+        {
+          "pos": 6,
+          "text": "فِى",
+          "translation": "in"
+        },
+        {
+          "pos": 7,
+          "text": "ٱلْبَحْرِ",
+          "translation": "the sea"
+        },
+        {
+          "pos": 8,
+          "text": "فَأَرَدتُّ",
+          "translation": "So I intended"
+        },
+        {
+          "pos": 9,
+          "text": "أَنْ",
+          "translation": "that"
+        },
+        {
+          "pos": 10,
+          "text": "أَعِيبَهَا",
+          "translation": "I cause defect (in) it"
+        },
+        {
+          "pos": 11,
+          "text": "وَكَانَ",
+          "translation": "(as there) was"
+        },
+        {
+          "pos": 12,
+          "text": "وَرَآءَهُم",
+          "translation": "after them"
+        },
+        {
+          "pos": 13,
+          "text": "مَّلِكٌۭ",
+          "translation": "a king"
+        },
+        {
+          "pos": 14,
+          "text": "يَأْخُذُ",
+          "translation": "who seized"
+        },
+        {
+          "pos": 15,
+          "text": "كُلَّ",
+          "translation": "every"
+        },
+        {
+          "pos": 16,
+          "text": "سَفِينَةٍ",
+          "translation": "ship"
+        },
+        {
+          "pos": 17,
+          "text": "غَصْبًۭا",
+          "translation": "(by) force"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 0,
+          "endMs": 1153
+        },
+        {
+          "pos": 2,
+          "startMs": 1153,
+          "endMs": 3192
+        },
+        {
+          "pos": 3,
+          "startMs": 3192,
+          "endMs": 4300
+        },
+        {
+          "pos": 4,
+          "startMs": 4300,
+          "endMs": 6118
+        },
+        {
+          "pos": 5,
+          "startMs": 6118,
+          "endMs": 7448
+        },
+        {
+          "pos": 6,
+          "startMs": 7448,
+          "endMs": 7891
+        },
+        {
+          "pos": 7,
+          "startMs": 7891,
+          "endMs": 9000
+        },
+        {
+          "pos": 8,
+          "startMs": 9000,
+          "endMs": 10658
+        },
+        {
+          "pos": 9,
+          "startMs": 10658,
+          "endMs": 11119
+        },
+        {
+          "pos": 10,
+          "startMs": 11119,
+          "endMs": 12500
+        },
+        {
+          "pos": 11,
+          "startMs": 12500,
+          "endMs": 13772
+        },
+        {
+          "pos": 12,
+          "startMs": 13772,
+          "endMs": 16379
+        },
+        {
+          "pos": 13,
+          "startMs": 16379,
+          "endMs": 18032
+        },
+        {
+          "pos": 14,
+          "startMs": 18032,
+          "endMs": 19304
+        },
+        {
+          "pos": 15,
+          "startMs": 19304,
+          "endMs": 20639
+        },
+        {
+          "pos": 16,
+          "startMs": 20639,
+          "endMs": 22229
+        },
+        {
+          "pos": 17,
+          "startMs": 22229,
+          "endMs": 23500
+        }
+      ]
+    },
+    {
+      "key": "18:80",
+      "number": 80,
+      "text": "وَأَمَّا ٱلْغُلَـٰمُ فَكَانَ أَبَوَاهُ مُؤْمِنَيْنِ فَخَشِينَآ أَن يُرْهِقَهُمَا طُغْيَـٰنًا وَكُفْرًا",
+      "english": "And as for the boy, his parents were believers, and we feared that he would overburden them by transgression and disbelief.",
+      "tafsir": "وأما الغلام الذي قتلته فكان في علم الله كافرًا، وكان أبوه وأمه مؤمِنَيْن، فخشينا لو بقي الغلام حيًا لَحمل والديه على الكفر والطغيان؛ لأجل محبتهما إياه أو للحاجة إليه.",
+      "tafsirEnglish": null,
+      "startMs": 23500,
+      "endMs": 40500,
+      "words": [
+        {
+          "pos": 1,
+          "text": "وَأَمَّا",
+          "translation": "And as for"
+        },
+        {
+          "pos": 2,
+          "text": "ٱلْغُلَـٰمُ",
+          "translation": "the boy"
+        },
+        {
+          "pos": 3,
+          "text": "فَكَانَ",
+          "translation": "his parents were"
+        },
+        {
+          "pos": 4,
+          "text": "أَبَوَاهُ",
+          "translation": "his parents were"
+        },
+        {
+          "pos": 5,
+          "text": "مُؤْمِنَيْنِ",
+          "translation": "believers"
+        },
+        {
+          "pos": 6,
+          "text": "فَخَشِينَآ",
+          "translation": "and we feared"
+        },
+        {
+          "pos": 7,
+          "text": "أَن",
+          "translation": "that"
+        },
+        {
+          "pos": 8,
+          "text": "يُرْهِقَهُمَا",
+          "translation": "he would overburden them"
+        },
+        {
+          "pos": 9,
+          "text": "طُغْيَـٰنًۭا",
+          "translation": "(by) transgression"
+        },
+        {
+          "pos": 10,
+          "text": "وَكُفْرًۭا",
+          "translation": "and disbelief"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 23500,
+          "endMs": 25137
+        },
+        {
+          "pos": 2,
+          "startMs": 25137,
+          "endMs": 27038
+        },
+        {
+          "pos": 3,
+          "startMs": 27038,
+          "endMs": 28094
+        },
+        {
+          "pos": 4,
+          "startMs": 28094,
+          "endMs": 29414
+        },
+        {
+          "pos": 5,
+          "startMs": 29414,
+          "endMs": 31000
+        },
+        {
+          "pos": 6,
+          "startMs": 31000,
+          "endMs": 33650
+        },
+        {
+          "pos": 7,
+          "startMs": 33650,
+          "endMs": 34296
+        },
+        {
+          "pos": 8,
+          "startMs": 34296,
+          "endMs": 36558
+        },
+        {
+          "pos": 9,
+          "startMs": 36558,
+          "endMs": 38885
+        },
+        {
+          "pos": 10,
+          "startMs": 38885,
+          "endMs": 40500
+        }
+      ]
+    },
+    {
+      "key": "18:81",
+      "number": 81,
+      "text": "فَأَرَدْنَآ أَن يُبْدِلَهُمَا رَبُّهُمَا خَيْرًا مِّنْهُ زَكَوٰةً وَأَقْرَبَ رُحْمًا",
+      "english": "So we intended that their Lord should substitute for them one better than him in purity and nearer to mercy.",
+      "tafsir": "فأردنا أن يُبْدِل الله أبويه بمن هو خير منه صلاحًا ودينًا وبرًا بهما.",
+      "tafsirEnglish": null,
+      "startMs": 40500,
+      "endMs": 56064,
+      "words": [
+        {
+          "pos": 1,
+          "text": "فَأَرَدْنَآ",
+          "translation": "So we intended"
+        },
+        {
+          "pos": 2,
+          "text": "أَن",
+          "translation": "that"
+        },
+        {
+          "pos": 3,
+          "text": "يُبْدِلَهُمَا",
+          "translation": "would change for them"
+        },
+        {
+          "pos": 4,
+          "text": "رَبُّهُمَا",
+          "translation": "their Lord"
+        },
+        {
+          "pos": 5,
+          "text": "خَيْرًۭا",
+          "translation": "a better"
+        },
+        {
+          "pos": 6,
+          "text": "مِّنْهُ",
+          "translation": "than him"
+        },
+        {
+          "pos": 7,
+          "text": "زَكَوٰةًۭ",
+          "translation": "(in) purity"
+        },
+        {
+          "pos": 8,
+          "text": "وَأَقْرَبَ",
+          "translation": "and nearer"
+        },
+        {
+          "pos": 9,
+          "text": "رُحْمًۭا",
+          "translation": "(in) affection"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 40500,
+          "endMs": 43005
+        },
+        {
+          "pos": 2,
+          "startMs": 43005,
+          "endMs": 43616
+        },
+        {
+          "pos": 3,
+          "startMs": 43616,
+          "endMs": 45754
+        },
+        {
+          "pos": 4,
+          "startMs": 45754,
+          "endMs": 47953
+        },
+        {
+          "pos": 5,
+          "startMs": 47953,
+          "endMs": 49175
+        },
+        {
+          "pos": 6,
+          "startMs": 49175,
+          "endMs": 50763
+        },
+        {
+          "pos": 7,
+          "startMs": 50763,
+          "endMs": 52351
+        },
+        {
+          "pos": 8,
+          "startMs": 52351,
+          "endMs": 53878
+        },
+        {
+          "pos": 9,
+          "startMs": 53878,
+          "endMs": 56064
+        }
+      ]
+    }
+  ]
+}

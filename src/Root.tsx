@@ -1,0 +1,51 @@
+import React from "react";
+import { Composition } from "remotion";
+import { Story, storyDuration, type StoryProps } from "./Composition";
+import {
+  DEFAULT_VIDEO_FORMAT,
+  getFormatMetrics,
+  isValidVideoFormat,
+} from "./engine/format";
+import { FPS, HEIGHT, WIDTH } from "./engine/theme";
+import { AssetShowcase } from "./showcase/AssetShowcase";
+import { STORIES } from "./stories";
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Composition
+        id="AssetShowcase"
+        component={AssetShowcase}
+        durationInFrames={6}
+        fps={FPS}
+        width={WIDTH}
+        height={HEIGHT}
+      />
+      {STORIES.map(({ data, direction }) => (
+        <Composition
+          key={data.id}
+          id={data.id}
+          component={Story}
+          durationInFrames={storyDuration(data)}
+          fps={FPS}
+          width={WIDTH}
+          height={HEIGHT}
+          defaultProps={{ data, direction } satisfies StoryProps}
+          calculateMetadata={({ props }) => {
+            const activeFormat = isValidVideoFormat(props.formatOverride)
+              ? props.formatOverride
+              : isValidVideoFormat(props.direction.format)
+                ? props.direction.format
+                : DEFAULT_VIDEO_FORMAT;
+            const metrics = getFormatMetrics(activeFormat, props.direction.layout);
+            return {
+              width: metrics.width,
+              height: metrics.height,
+              durationInFrames: storyDuration(props.data),
+            };
+          }}
+        />
+      ))}
+    </>
+  );
+};

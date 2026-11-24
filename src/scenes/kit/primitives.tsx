@@ -1,0 +1,1499 @@
+import React, { useId, useMemo } from "react";
+import { interpolateColors } from "remotion";
+import { clamp01 } from "../../engine/theme";
+import type { Palette } from "../palette";
+import { mulberry32 } from "../random";
+
+const shade = (color: string, target: string, amount: number): string =>
+  interpolateColors(clamp01(amount), [0, 1], [color, target]);
+
+/* ============================================================================
+ * 1. StoneArch — Pointed, horseshoe, or round historical arch with masonry
+ * ============================================================================ */
+
+export type StoneArchProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  variant?: "pointed" | "horseshoe" | "round";
+  /** Optional wall spandrel thickness around the arch opening */
+  spandrelPadding?: number;
+  strokeWidth?: number;
+  masonry?: boolean;
+  shadowDepth?: number;
+  opacity?: number;
+  seed?: number;
+};
+
+export const StoneArch: React.FC<StoneArchProps> = ({
+  pal,
+  x = 540,
+  y = 860,
+  width = 320,
+  height = 420,
+  variant = "pointed",
+  spandrelPadding = 56,
+  strokeWidth = 2.6,
+  masonry = true,
+  shadowDepth = 0.48,
+  opacity = 1,
+  seed = 101,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const halfW = width / 2;
+  const outerHalfW = halfW + spandrelPadding;
+  const outerH = height + spandrelPadding * 0.9;
+  const springY = -height * 0.56;
+  const apexY = -height;
+
+  const stoneLight = shade(pal.paper, pal.cream, 0.35);
+  const stoneMid = pal.paperDeep;
+  const stoneWarm = shade(pal.ground, pal.paperDeep, 0.55);
+  const stoneDark = shade(pal.groundDeep, pal.ink, 0.36);
+  const mortarColor = shade(pal.inkSoft, pal.groundDeep, 0.35);
+
+  const openingPath = useMemo(() => {
+    if (variant === "horseshoe") {
+      const pinch = halfW * 0.84;
+      const bulge = halfW * 1.08;
+      return [
+        `M ${-pinch} 0`,
+        `L ${-pinch} ${springY + 26}`,
+        `C ${-bulge} ${springY - 12}, ${-bulge * 0.96} ${apexY + 34}, 0 ${apexY}`,
+        `C ${bulge * 0.96} ${apexY + 34}, ${bulge} ${springY - 12}, ${pinch} ${springY + 26}`,
+        `L ${pinch} 0 Z`,
+      ].join(" ");
+    }
+    if (variant === "round") {
+      return [
+        `M ${-halfW} 0`,
+        `L ${-halfW} ${springY}`,
+        `C ${-halfW} ${apexY + 12}, ${-halfW * 0.55} ${apexY}, 0 ${apexY}`,
+        `C ${halfW * 0.55} ${apexY}, ${halfW} ${apexY + 12}, ${halfW} ${springY}`,
+        `L ${halfW} 0 Z`,
+      ].join(" ");
+    }
+    // Pointed two-center Islamic ogival arch
+    return [
+      `M ${-halfW} 0`,
+      `L ${-halfW} ${springY}`,
+      `Q ${-halfW} ${apexY + (springY - apexY) * 0.28} 0 ${apexY}`,
+      `Q ${halfW} ${apexY + (springY - apexY) * 0.28} ${halfW} ${springY}`,
+      `L ${halfW} 0 Z`,
+    ].join(" ");
+  }, [variant, halfW, springY, apexY]);
+
+  const voussoirs = useMemo(() => {
+    const count = 13;
+    const archH = Math.abs(springY - apexY);
+    return Array.from({ length: count }, (_, idx) => {
+      const a0 = Math.PI + (idx / count) * Math.PI;
+      const a1 = Math.PI + ((idx + 1) / count) * Math.PI;
+      const aMid = (a0 + a1) * 0.5;
+      const rInX = halfW * (variant === "horseshoe" ? 1.03 : 1);
+      const rInY = archH * (variant === "pointed" ? 1.02 : 0.98);
+      const thickness = Math.max(16, spandrelPadding * 0.48);
+      const pointOffset = (a: number) =>
+        variant === "pointed" ? Math.pow(Math.abs(Math.sin(a)), 1.35) * 14 : 0;
+
+      const x0i = Math.cos(a0) * rInX;
+      const y0i = springY + Math.sin(a0) * rInY - pointOffset(a0);
+      const x1i = Math.cos(a1) * rInX;
+      const y1i = springY + Math.sin(a1) * rInY - pointOffset(a1);
+      const x0o = Math.cos(a0) * (rInX + thickness);
+      const y0o = springY + Math.sin(a0) * (rInY + thickness) - pointOffset(a0);
+      const x1o = Math.cos(a1) * (rInX + thickness);
+      const y1o = springY + Math.sin(a1) * (rInY + thickness) - pointOffset(a1);
+      return {
+        idx,
+        isKeystone: idx === Math.floor(count / 2),
+        isAlt: idx % 2 === 1,
+        angle: aMid,
+        d: `M ${x0i.toFixed(1)} ${y0i.toFixed(1)} L ${x0o.toFixed(1)} ${y0o.toFixed(1)} L ${x1o.toFixed(1)} ${y1o.toFixed(1)} L ${x1i.toFixed(1)} ${y1i.toFixed(1)} Z`,
+      };
+    });
+  }, [halfW, springY, apexY, spandrelPadding, variant]);
+
+  const masonryJoints = useMemo(() => {
+    const rand = mulberry32(seed);
+    const rows = Math.max(4, Math.floor(outerH / 42));
+    const lines: Array<{
+      y: number;
+      joints: number[];
+    }> = [];
+    for (let r = 1; r < rows; r++) {
+      const rowY = -r * (outerH / rows);
+      const offset = (r % 2) * 28;
+      const joints: number[] = [];
+      for (let jx = -outerHalfW + 30 + offset; jx < outerHalfW - 20; jx += 58) {
+        joints.push(jx + (rand() - 0.5) * 6);
+      }
+      lines.push({ y: rowY, joints });
+    }
+    return lines;
+  }, [outerH, outerHalfW, seed]);
+
+  const outerFramePath = `M ${-outerHalfW} 0 L ${-outerHalfW} ${-outerH} L ${outerHalfW} ${-outerH} L ${outerHalfW} 0 Z`;
+  const frameWithCutout = `${outerFramePath} ${openingPath}`;
+
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      <defs>
+        <linearGradient id={`arch-stone-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={stoneLight} />
+          <stop offset="55%" stopColor={stoneMid} />
+          <stop offset="100%" stopColor={stoneWarm} />
+        </linearGradient>
+        <linearGradient id={`arch-recess-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={pal.ink} stopOpacity={shadowDepth} />
+          <stop offset="45%" stopColor={stoneDark} stopOpacity={shadowDepth * 0.55} />
+          <stop offset="100%" stopColor={pal.ink} stopOpacity={0} />
+        </linearGradient>
+        <clipPath id={`arch-opening-clip-${uid}`}>
+          <path d={openingPath} />
+        </clipPath>
+        <clipPath id={`arch-spandrel-clip-${uid}`}>
+          <path d={frameWithCutout} clipRule="evenodd" />
+        </clipPath>
+      </defs>
+
+      {/* Inner depth shadow soffit inside the arch opening */}
+      <g clipPath={`url(#arch-opening-clip-${uid})`}>
+        <rect
+          x={-halfW - 20}
+          y={apexY - 12}
+          width={width + 40}
+          height={height + 20}
+          fill={`url(#arch-recess-${uid})`}
+        />
+        <path
+          d={openingPath}
+          transform="translate(14 10)"
+          fill="none"
+          stroke={pal.ink}
+          strokeWidth={18}
+          opacity={shadowDepth * 0.45}
+        />
+      </g>
+
+      {/* Main spandrel and pier stone mass with even-odd cutout */}
+      <path
+        d={frameWithCutout}
+        fill={`url(#arch-stone-${uid})`}
+        fillRule="evenodd"
+      />
+
+      {/* Running-bond masonry joints clipped to stone spandrel */}
+      {masonry && (
+        <g clipPath={`url(#arch-spandrel-clip-${uid})`} opacity={0.28}>
+          {masonryJoints.map((row, rIdx) => (
+            <g key={rIdx}>
+              <line
+                x1={-outerHalfW}
+                y1={row.y}
+                x2={outerHalfW}
+                y2={row.y}
+                stroke={mortarColor}
+                strokeWidth={1.3}
+              />
+              {row.joints.map((jx, jIdx) => (
+                <line
+                  key={jIdx}
+                  x1={jx}
+                  y1={row.y}
+                  x2={jx}
+                  y2={row.y + outerH / masonryJoints.length}
+                  stroke={mortarColor}
+                  strokeWidth={1.1}
+                />
+              ))}
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* Radiating voussoir stones with subtle ablaq alternation */}
+      <g clipPath={`url(#arch-spandrel-clip-${uid})`}>
+        {voussoirs.map((v) => (
+          <path
+            key={v.idx}
+            d={v.d}
+            fill={
+              v.isKeystone
+                ? shade(pal.saffronLight, pal.paperDeep, 0.45)
+                : v.isAlt
+                  ? stoneWarm
+                  : stoneLight
+            }
+            stroke={pal.ink}
+            strokeWidth={1.3}
+            strokeLinejoin="round"
+            opacity={v.isKeystone ? 0.92 : 0.78}
+          />
+        ))}
+      </g>
+
+      {/* Impost capitals at the arch springing line */}
+      {[-1, 1].map((side) => {
+        const capX = side < 0 ? -outerHalfW - 4 : halfW - 6;
+        const capW = spandrelPadding + 10;
+        return (
+          <g key={side}>
+            <rect
+              x={capX}
+              y={springY - 6}
+              width={capW}
+              height={14}
+              rx={2}
+              fill={stoneLight}
+              stroke={pal.ink}
+              strokeWidth={strokeWidth * 0.78}
+            />
+            <line
+              x1={capX + 3}
+              y1={springY + 12}
+              x2={capX + capW - 3}
+              y2={springY + 12}
+              stroke={pal.ink}
+              strokeWidth={1.5}
+              opacity={0.45}
+            />
+          </g>
+        );
+      })}
+
+      {/* Outer cornice trim & inner crisp arch outline */}
+      <rect
+        x={-outerHalfW - 6}
+        y={-outerH - 10}
+        width={(outerHalfW + 6) * 2}
+        height={14}
+        rx={2}
+        fill={stoneLight}
+        stroke={pal.ink}
+        strokeWidth={strokeWidth * 0.85}
+      />
+      <path
+        d={outerFramePath}
+        fill="none"
+        stroke={pal.ink}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+      <path
+        d={openingPath}
+        fill="none"
+        stroke={pal.ink}
+        strokeWidth={strokeWidth * 1.08}
+        strokeLinejoin="round"
+      />
+      {/* Subtle inner highlight fillet along arch intrados */}
+      <path
+        d={openingPath}
+        fill="none"
+        stroke={pal.cream}
+        strokeWidth={1.3}
+        opacity={0.35}
+        transform="translate(-1.5 -1.5)"
+      />
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 2. SandDunes — Multi-layered wind-sculpted desert ridges with highlight crests
+ * ============================================================================ */
+
+export type SandDunesProps = {
+  pal: Palette;
+  yBase?: number;
+  xOffset?: number;
+  width?: number;
+  layers?: number;
+  height?: number;
+  windDrift?: number;
+  t?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const SandDunes: React.FC<SandDunesProps> = ({
+  pal,
+  yBase = 860,
+  xOffset = -220,
+  width = 1520,
+  layers = 3,
+  height = 220,
+  windDrift = 0.25,
+  t = 0,
+  seed = 203,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const layerCount = Math.max(1, Math.min(5, layers));
+
+  const duneLayers = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: layerCount }, (_, idx) => {
+      const depthNorm = layerCount === 1 ? 1 : idx / (layerCount - 1);
+      const ridgeY = yBase - height * (1 - depthNorm * 0.62);
+      const p1x = xOffset + width * (0.2 + rand() * 0.14);
+      const p1y = ridgeY - (22 + rand() * 44) * (1 - depthNorm * 0.35);
+      const p2x = xOffset + width * (0.52 + rand() * 0.16);
+      const p2y = ridgeY + (10 + rand() * 24) - 24 * (1 - depthNorm * 0.4);
+      const p3x = xOffset + width * (0.8 + rand() * 0.12);
+      const p3y = ridgeY - (18 + rand() * 38) * (1 - depthNorm * 0.35);
+      const bottomY = yBase + 260;
+
+      const crestPath = [
+        `M ${xOffset} ${(ridgeY + 26).toFixed(1)}`,
+        `Q ${(xOffset + p1x) * 0.5} ${(p1y - 16).toFixed(1)} ${p1x.toFixed(1)} ${p1y.toFixed(1)}`,
+        `C ${(p1x + p2x) * 0.46} ${(p1y + 38).toFixed(1)}, ${(p1x + p2x) * 0.58} ${(p2y - 26).toFixed(1)}, ${p2x.toFixed(1)} ${p2y.toFixed(1)}`,
+        `Q ${(p2x + p3x) * 0.52} ${(p3y - 22).toFixed(1)} ${p3x.toFixed(1)} ${p3y.toFixed(1)}`,
+        `T ${(xOffset + width).toFixed(1)} ${(ridgeY + 22).toFixed(1)}`,
+      ].join(" ");
+
+      const bodyPath = `${crestPath} L ${xOffset + width} ${bottomY} L ${xOffset} ${bottomY} Z`;
+
+      // Slip-face shadow polygons cascading down from the two primary peaks
+      const shadowPathA = `M ${p1x.toFixed(1)} ${p1y.toFixed(1)} C ${(p1x + 70).toFixed(1)} ${(p1y + 42).toFixed(1)}, ${(p1x + 150).toFixed(1)} ${(p1y + 85).toFixed(1)}, ${(p1x + 240).toFixed(1)} ${(ridgeY + 130).toFixed(1)} L ${(p1x - 18).toFixed(1)} ${(ridgeY + 125).toFixed(1)} Q ${(p1x - 8).toFixed(1)} ${(p1y + 48).toFixed(1)} ${p1x.toFixed(1)} ${p1y.toFixed(1)} Z`;
+      const shadowPathB = `M ${p3x.toFixed(1)} ${p3y.toFixed(1)} C ${(p3x + 64).toFixed(1)} ${(p3y + 40).toFixed(1)}, ${(p3x + 145).toFixed(1)} ${(p3y + 88).toFixed(1)}, ${(p3x + 220).toFixed(1)} ${(ridgeY + 135).toFixed(1)} L ${(p3x - 24).toFixed(1)} ${(ridgeY + 130).toFixed(1)} Q ${(p3x - 10).toFixed(1)} ${(p3y + 46).toFixed(1)} ${p3x.toFixed(1)} ${p3y.toFixed(1)} Z`;
+
+      const ripples = Array.from({ length: 7 }, () => ({
+        x: xOffset + 120 + rand() * (width - 240),
+        y: ridgeY + 28 + rand() * 75,
+        len: 48 + rand() * 92,
+        amp: 3 + rand() * 5,
+      }));
+
+      return {
+        idx,
+        depthNorm,
+        crestPath,
+        bodyPath,
+        shadowPathA,
+        shadowPathB,
+        ripples,
+      };
+    });
+  }, [layerCount, yBase, xOffset, width, height, seed]);
+
+  const highlightColor = shade(pal.sunGlow, pal.cream, 0.35);
+
+  return (
+    <g opacity={opacity}>
+      <defs>
+        {duneLayers.map((d) => {
+          const topCol =
+            d.depthNorm < 0.4
+              ? shade(pal.hillFar, pal.skyBottom, 0.3)
+              : d.depthNorm < 0.8
+                ? shade(pal.ground, pal.saffronLight, 0.22)
+                : pal.ground;
+          const botCol =
+            d.depthNorm < 0.4
+              ? shade(pal.hillFar, pal.groundDeep, 0.35)
+              : shade(pal.groundDeep, pal.ink, 0.14 * d.depthNorm);
+          return (
+            <linearGradient
+              key={d.idx}
+              id={`dune-grad-${d.idx}-${uid}`}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop offset="0%" stopColor={topCol} />
+              <stop offset="100%" stopColor={botCol} />
+            </linearGradient>
+          );
+        })}
+      </defs>
+
+      {duneLayers.map((d) => {
+        const valleyColor = shade(pal.groundDeep, pal.ink, 0.24 + d.depthNorm * 0.16);
+        const crestOpacity = 0.35 + d.depthNorm * 0.4;
+        const driftX = Math.sin(t * 0.5 + d.idx * 1.4) * windDrift * 14;
+        return (
+          <g key={d.idx}>
+            <path d={d.bodyPath} fill={`url(#dune-grad-${d.idx}-${uid})`} />
+            <path
+              d={d.shadowPathA}
+              fill={valleyColor}
+              opacity={0.28 + d.depthNorm * 0.18}
+            />
+            <path
+              d={d.shadowPathB}
+              fill={valleyColor}
+              opacity={0.26 + d.depthNorm * 0.16}
+            />
+            {/* Sunlit highlight crest */}
+            <path
+              d={d.crestPath}
+              fill="none"
+              stroke={highlightColor}
+              strokeWidth={2.4 + d.depthNorm * 1.4}
+              strokeLinecap="round"
+              opacity={crestOpacity}
+            />
+            <path
+              d={d.crestPath}
+              fill="none"
+              stroke={pal.ink}
+              strokeWidth={1.2 + d.depthNorm * 1.1}
+              strokeLinecap="round"
+              opacity={0.18 + d.depthNorm * 0.22}
+            />
+            {/* Wind-sculpted surface ripples on nearer dunes */}
+            {d.depthNorm >= 0.45 &&
+              d.ripples.map((rp, rIdx) => (
+                <path
+                  key={rIdx}
+                  d={`M ${(rp.x + driftX * 0.35).toFixed(1)} ${rp.y.toFixed(1)} Q ${(rp.x + rp.len * 0.5 + driftX * 0.35).toFixed(1)} ${(rp.y - rp.amp).toFixed(1)} ${(rp.x + rp.len + driftX * 0.35).toFixed(1)} ${rp.y.toFixed(1)}`}
+                  fill="none"
+                  stroke={rIdx % 2 === 0 ? highlightColor : valleyColor}
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                  opacity={0.22 + d.depthNorm * 0.12}
+                />
+              ))}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 3. PalmCluster — Multi-depth stylized date palms swaying gently with t
+ * ============================================================================ */
+
+export type PalmClusterProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  scale?: number;
+  count?: number;
+  t?: number;
+  wind?: number;
+  withDates?: boolean;
+  seed?: number;
+  opacity?: number;
+};
+
+export const PalmCluster: React.FC<PalmClusterProps> = ({
+  pal,
+  x = 240,
+  y = 870,
+  scale = 1,
+  count = 3,
+  t = 0,
+  wind = 1,
+  withDates = true,
+  seed = 307,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const palmCount = Math.max(1, Math.min(5, count));
+
+  const palms = useMemo(() => {
+    const rand = mulberry32(seed);
+    const presets = [
+      { dx: -44, dy: -8, s: 0.72, lean: -28, h: 250, depth: 0 },
+      { dx: 0, dy: 0, s: 1.0, lean: 22, h: 310, depth: 2 },
+      { dx: 62, dy: 6, s: 0.84, lean: 44, h: 268, depth: 1 },
+      { dx: -82, dy: 4, s: 0.66, lean: -48, h: 226, depth: 0 },
+      { dx: 102, dy: -4, s: 0.62, lean: 58, h: 215, depth: 0 },
+    ];
+    return presets.slice(0, palmCount).map((p, idx) => {
+      const frondCount = 11;
+      const fronds = Array.from({ length: frondCount }, (_, fIdx) => ({
+        angle: -Math.PI * 0.96 + (fIdx / (frondCount - 1)) * Math.PI * 1.08,
+        length: 84 + rand() * 36,
+        droop: 10 + rand() * 16,
+        phase: rand() * Math.PI * 2,
+      }));
+      return {
+        ...p,
+        idx,
+        phase: rand() * Math.PI * 2,
+        fronds,
+      };
+    });
+  }, [palmCount, seed]);
+
+  const trunkLight = shade(pal.wood, pal.cream, 0.28);
+  const trunkDark = shade(pal.wood, pal.ink, 0.34);
+  const frondDark = shade(pal.olive, pal.ink, 0.32);
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
+      <defs>
+        <linearGradient id={`palm-trunk-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={trunkLight} />
+          <stop offset="50%" stopColor={pal.wood} />
+          <stop offset="100%" stopColor={trunkDark} />
+        </linearGradient>
+        <linearGradient id={`palm-frond-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={frondDark} />
+          <stop offset="55%" stopColor={pal.olive} />
+          <stop offset="100%" stopColor={pal.oliveLight} />
+        </linearGradient>
+      </defs>
+
+      {/* Shared oasis ground shadow */}
+      <ellipse
+        cx={12}
+        cy={8}
+        rx={62 + palmCount * 18}
+        ry={14}
+        fill={pal.ink}
+        opacity={0.18}
+      />
+
+      {palms
+        .slice()
+        .sort((a, b) => a.depth - b.depth)
+        .map((palm) => {
+          const sway = Math.sin(t * 0.9 + palm.phase) * 4.5 * wind;
+          const topX = palm.lean + sway;
+          const topY = -palm.h;
+          const midX = palm.lean * 0.42 + sway * 0.35;
+          const midY = -palm.h * 0.52;
+          const dimOpacity = palm.depth === 0 ? 0.78 : 1;
+
+          return (
+            <g
+              key={palm.idx}
+              transform={`translate(${palm.dx} ${palm.dy}) scale(${palm.s})`}
+              opacity={dimOpacity}
+            >
+              {/* Tapered curved trunk */}
+              <path
+                d={`M -13 0 Q ${midX - 8} ${midY} ${topX - 5} ${topY} L ${topX + 5} ${topY} Q ${midX + 10} ${midY} 13 0 Z`}
+                fill={`url(#palm-trunk-${uid})`}
+                stroke={pal.ink}
+                strokeWidth={2.6}
+                strokeLinejoin="round"
+              />
+
+              {/* Trunk bark rings */}
+              {Array.from({ length: 8 }, (_, rIdx) => {
+                const frac = (rIdx + 1) / 9;
+                const rx =
+                  (1 - frac) * (1 - frac) * 0 +
+                  2 * (1 - frac) * frac * midX +
+                  frac * frac * topX;
+                const ry = -palm.h * frac;
+                const half = 11 - frac * 5.5;
+                return (
+                  <path
+                    key={rIdx}
+                    d={`M ${(rx - half).toFixed(1)} ${ry.toFixed(1)} Q ${rx.toFixed(1)} ${(ry + 4).toFixed(1)} ${(rx + half).toFixed(1)} ${ry.toFixed(1)}`}
+                    fill="none"
+                    stroke={pal.ink}
+                    strokeWidth={1.3}
+                    opacity={0.28}
+                  />
+                );
+              })}
+
+              {/* Crown fronds */}
+              <g transform={`translate(${topX.toFixed(1)} ${topY.toFixed(1)})`}>
+                <ellipse cx={0} cy={3} rx={18} ry={11} fill={frondDark} opacity={0.8} />
+                {palm.fronds.map((frond, fIdx) => {
+                  const localSway = Math.sin(t * 1.15 + frond.phase) * 0.032 * wind;
+                  const ang = frond.angle + localSway;
+                  const tipX = Math.cos(ang) * frond.length;
+                  const tipY = Math.sin(ang) * frond.length * 0.76 + frond.droop;
+                  const cx1 = Math.cos(ang - 0.28) * frond.length * 0.52;
+                  const cy1 = Math.sin(ang - 0.28) * frond.length * 0.42;
+                  const cx2 = tipX * 0.76;
+                  const cy2 = tipY * 0.84;
+                  const leafPath = `M 0 0 C ${cx1.toFixed(1)} ${cy1.toFixed(1)} ${cx2.toFixed(1)} ${cy2.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)} C ${(tipX * 0.68).toFixed(1)} ${(tipY * 0.72 + 12).toFixed(1)} ${(cx1 * 0.48).toFixed(1)} ${(cy1 * 0.52 + 10).toFixed(1)} 0 0 Z`;
+
+                  return (
+                    <g key={fIdx}>
+                      <path
+                        d={leafPath}
+                        fill={`url(#palm-frond-${uid})`}
+                        stroke={pal.ink}
+                        strokeWidth={1.8}
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d={`M 0 0 Q ${cx1.toFixed(1)} ${cy1.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`}
+                        fill="none"
+                        stroke={pal.oliveLight}
+                        strokeWidth={1.1}
+                        opacity={0.55}
+                      />
+                    </g>
+                  );
+                })}
+
+                {/* Hanging golden-amber date clusters */}
+                {withDates && palm.depth > 0 && (
+                  <g transform="translate(0 8)">
+                    {[-14, 12].map((dx, cIdx) => (
+                      <g key={cIdx} transform={`translate(${dx} 0)`}>
+                        <line
+                          x1={0}
+                          y1={-4}
+                          x2={0}
+                          y2={14}
+                          stroke={pal.ink}
+                          strokeWidth={1.8}
+                        />
+                        {Array.from({ length: 6 }, (_, dIdx) => (
+                          <ellipse
+                            key={dIdx}
+                            cx={((dIdx % 3) - 1) * 6.5}
+                            cy={12 + Math.floor(dIdx / 3) * 9}
+                            rx={4.2}
+                            ry={5.6}
+                            fill={dIdx % 2 === 0 ? pal.date : pal.saffron}
+                            stroke={pal.ink}
+                            strokeWidth={1.1}
+                          />
+                        ))}
+                      </g>
+                    ))}
+                  </g>
+                )}
+              </g>
+            </g>
+          );
+        })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 4. VolumetricBeam — Soft angled god-ray / Noor light shaft
+ * ============================================================================ */
+
+export type VolumetricBeamProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  width?: number;
+  length?: number;
+  /** Angle in degrees (positive tilts beam to the right as it descends) */
+  angle?: number;
+  intensity?: number;
+  t?: number;
+  motes?: boolean;
+  seed?: number;
+  color?: string;
+};
+
+export const VolumetricBeam: React.FC<VolumetricBeamProps> = ({
+  pal,
+  x = 540,
+  y = -40,
+  width = 240,
+  length = 1020,
+  angle = -16,
+  intensity = 0.65,
+  t = 0,
+  motes = true,
+  seed = 401,
+  color,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const beamColor = color ?? pal.sunGlow;
+  const coreColor = shade(beamColor, pal.cream, 0.55);
+  const clampedIntensity = clamp01(intensity);
+
+  const particles = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: 18 }, () => ({
+      u: (rand() - 0.5) * 1.4,
+      v: rand(),
+      r: 1.4 + rand() * 2.6,
+      speed: 0.04 + rand() * 0.06,
+      phase: rand() * Math.PI * 2,
+    }));
+  }, [seed]);
+
+  if (clampedIntensity <= 0.01) return null;
+
+  const pulse = 0.88 + 0.12 * Math.sin(t * 0.85 + seed * 0.1);
+  const topHalf = width * 0.24;
+  const botHalf = width * 0.78;
+
+  return (
+    <g
+      transform={`translate(${x} ${y}) rotate(${angle})`}
+      opacity={clampedIntensity * pulse}
+      pointerEvents="none"
+    >
+      <defs>
+        <linearGradient id={`beam-outer-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={beamColor} stopOpacity={0.34} />
+          <stop offset="55%" stopColor={pal.saffronLight} stopOpacity={0.14} />
+          <stop offset="100%" stopColor={beamColor} stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id={`beam-core-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={coreColor} stopOpacity={0.48} />
+          <stop offset="48%" stopColor={beamColor} stopOpacity={0.22} />
+          <stop offset="100%" stopColor={beamColor} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+
+      {/* Wide atmospheric outer light cone */}
+      <polygon
+        points={`${-topHalf * 1.45},0 ${topHalf * 1.45},0 ${botHalf * 1.45},${length} ${-botHalf * 1.45},${length}`}
+        fill={`url(#beam-outer-${uid})`}
+      />
+      {/* Mid volumetric shaft */}
+      <polygon
+        points={`${-topHalf},0 ${topHalf},0 ${botHalf},${length} ${-botHalf},${length}`}
+        fill={`url(#beam-core-${uid})`}
+      />
+      {/* Bright luminous heart beam */}
+      <polygon
+        points={`${-topHalf * 0.42},0 ${topHalf * 0.42},0 ${botHalf * 0.36},${length * 0.88} ${-botHalf * 0.36},${length * 0.88}`}
+        fill={`url(#beam-core-${uid})`}
+        opacity={0.72}
+      />
+
+      {/* Floating illuminated dust / Noor motes inside the shaft */}
+      {motes &&
+        particles.map((pt, idx) => {
+          const vPos = ((pt.v + t * pt.speed) % 1 + 1) % 1;
+          const halfSpan = topHalf + (botHalf - topHalf) * vPos;
+          const px = pt.u * halfSpan * 0.72 + Math.sin(t * 0.9 + pt.phase) * 10;
+          const py = vPos * length * 0.9;
+          const fade = Math.sin(vPos * Math.PI);
+          return (
+            <circle
+              key={idx}
+              cx={px}
+              cy={py}
+              r={pt.r}
+              fill={coreColor}
+              opacity={fade * 0.78}
+            />
+          );
+        })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 5. WaterRipple — Shimmering animated water surface plane and specular lines
+ * ============================================================================ */
+
+export type WaterRippleProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  t?: number;
+  speed?: number;
+  waveAmplitude?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const WaterRipple: React.FC<WaterRippleProps> = ({
+  pal,
+  x = -120,
+  y = 760,
+  width = 1320,
+  height = 240,
+  t = 0,
+  speed = 1,
+  waveAmplitude = 4,
+  seed = 509,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+
+  const ripples = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: 24 }, (_, idx) => {
+      const depth = idx / 23;
+      return {
+        x: rand() * width,
+        y: 12 + depth * (height - 26),
+        len: 36 + depth * 96 + rand() * 34,
+        thickness: 1.4 + depth * 2.1,
+        phase: rand() * Math.PI * 2,
+        drift: 16 + depth * 26,
+        isShimmer: rand() > 0.42,
+      };
+    });
+  }, [width, height, seed]);
+
+  const shimmerColor = shade(pal.cream, pal.sunGlow, 0.35);
+
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      <defs>
+        <linearGradient id={`water-surf-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={shade(pal.water, pal.skyBottom, 0.25)} />
+          <stop offset="45%" stopColor={pal.water} />
+          <stop offset="100%" stopColor={pal.waterDeep} />
+        </linearGradient>
+        <linearGradient id={`water-glint-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={shimmerColor} stopOpacity={0} />
+          <stop offset="50%" stopColor={shimmerColor} stopOpacity={0.28} />
+          <stop offset="100%" stopColor={shimmerColor} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+
+      {/* Main water surface plane */}
+      <rect x={0} y={0} width={width} height={height} fill={`url(#water-surf-${uid})`} />
+
+      {/* Center sunlit reflection band */}
+      <rect
+        x={width * 0.2}
+        y={4}
+        width={width * 0.6}
+        height={height * 0.85}
+        fill={`url(#water-glint-${uid})`}
+      />
+
+      {/* Horizon shoreline contour */}
+      <line
+        x1={0}
+        y1={1}
+        x2={width}
+        y2={1}
+        stroke={shimmerColor}
+        strokeWidth={2}
+        opacity={0.42}
+      />
+
+      {/* Drifting shimmering surface ripples */}
+      {ripples.map((rp, idx) => {
+        const rx = ((rp.x + t * rp.drift * speed) % (width + rp.len)) - rp.len;
+        const bob = Math.sin(t * 1.8 * speed + rp.phase) * waveAmplitude;
+        const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.4 + rp.phase));
+        return (
+          <path
+            key={idx}
+            d={`M ${rx.toFixed(1)} ${rp.y.toFixed(1)} Q ${(rx + rp.len * 0.28).toFixed(1)} ${(rp.y - bob).toFixed(1)} ${(rx + rp.len * 0.54).toFixed(1)} ${rp.y.toFixed(1)} T ${(rx + rp.len).toFixed(1)} ${rp.y.toFixed(1)}`}
+            fill="none"
+            stroke={rp.isShimmer ? shimmerColor : pal.waterDeep}
+            strokeWidth={rp.thickness}
+            strokeLinecap="round"
+            opacity={(rp.isShimmer ? 0.58 : 0.34) * twinkle}
+          />
+        );
+      })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 6. CloudBank — Layered painterly drifting clouds
+ * ============================================================================ */
+
+export type CloudBankProps = {
+  pal: Palette;
+  y?: number;
+  xOffset?: number;
+  width?: number;
+  count?: number;
+  scale?: number;
+  t?: number;
+  speed?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const CloudBank: React.FC<CloudBankProps> = ({
+  pal,
+  y = 210,
+  xOffset = -180,
+  width = 1440,
+  count = 5,
+  scale = 1,
+  t = 0,
+  speed = 12,
+  seed = 613,
+  opacity = 0.82,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const cloudCount = Math.max(1, Math.min(10, count));
+
+  const clouds = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: cloudCount }, (_, idx) => ({
+      baseX: (idx / cloudCount) * width + rand() * 140,
+      dy: (rand() - 0.5) * 140,
+      s: (0.68 + rand() * 0.56) * scale,
+      speedMul: 0.72 + rand() * 0.55,
+      op: 0.65 + rand() * 0.32,
+    }));
+  }, [cloudCount, width, scale, seed]);
+
+  const litTop = shade(pal.cream, pal.sunGlow, 0.22);
+  const bodyTone = shade(pal.cream, pal.skyBottom, 0.38);
+  const bellyTone = shade(pal.skyBottom, pal.hillFar, 0.42);
+
+  return (
+    <g opacity={opacity} pointerEvents="none">
+      <defs>
+        <linearGradient id={`cloud-body-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={litTop} />
+          <stop offset="68%" stopColor={bodyTone} />
+          <stop offset="100%" stopColor={bellyTone} />
+        </linearGradient>
+      </defs>
+
+      {clouds.map((c, idx) => {
+        const span = width + 360;
+        const cx = xOffset - 180 + (((c.baseX + t * speed * c.speedMul) % span + span) % span);
+        const cy = y + c.dy;
+        return (
+          <g
+            key={idx}
+            transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${c.s.toFixed(2)})`}
+            opacity={c.op}
+          >
+            {/* Soft flat shaded base */}
+            <ellipse cx={0} cy={18} rx={118} ry={22} fill={bellyTone} opacity={0.55} />
+            {/* Painterly cloud billows */}
+            <circle cx={-62} cy={4} r={34} fill={`url(#cloud-body-${uid})`} opacity={0.86} />
+            <circle cx={64} cy={8} r={30} fill={`url(#cloud-body-${uid})`} opacity={0.84} />
+            <circle cx={-24} cy={-8} r={44} fill={`url(#cloud-body-${uid})`} />
+            <circle cx={24} cy={-4} r={38} fill={`url(#cloud-body-${uid})`} />
+            {/* Sunlit upper rim highlights */}
+            <ellipse cx={-20} cy={-26} rx={32} ry={12} fill={litTop} opacity={0.62} />
+            <ellipse cx={26} cy={-20} rx={24} ry={9} fill={litTop} opacity={0.52} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 7. LanternGlow — Hanging brass/clay lantern with flickering warm radial halo
+ * ============================================================================ */
+
+export type LanternGlowProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  scale?: number;
+  chainLength?: number;
+  t?: number;
+  flicker?: number;
+  variant?: "brass" | "clay";
+  opacity?: number;
+  seed?: number;
+};
+
+export const LanternGlow: React.FC<LanternGlowProps> = ({
+  pal,
+  x = 220,
+  y = 140,
+  scale = 1,
+  chainLength = 90,
+  t = 0,
+  flicker = 1,
+  variant = "brass",
+  opacity = 1,
+  seed = 709,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const swayDeg = Math.sin(t * 1.15 + seed * 0.37) * 2.4;
+  const flickerWave =
+    1 +
+    (Math.sin(t * 7.3 + seed) * 0.055 + Math.cos(t * 11.7 + seed * 1.3) * 0.035) *
+      clamp01(flicker);
+
+  const metalBody =
+    variant === "clay"
+      ? pal.terracotta
+      : shade(pal.saffron, pal.wood, 0.45);
+  const metalShade = shade(metalBody, pal.ink, 0.38);
+  const haloInner = shade(pal.cream, pal.sunGlow, 0.35);
+
+  return (
+    <g
+      transform={`translate(${x} ${y}) scale(${scale}) rotate(${swayDeg.toFixed(2)})`}
+      opacity={opacity}
+    >
+      <defs>
+        <radialGradient id={`lantern-halo-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={haloInner} stopOpacity={0.82} />
+          <stop offset="28%" stopColor={pal.sunGlow} stopOpacity={0.44} />
+          <stop offset="65%" stopColor={pal.saffron} stopOpacity={0.14} />
+          <stop offset="100%" stopColor={pal.saffron} stopOpacity={0} />
+        </radialGradient>
+        <linearGradient id={`lantern-metal-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={metalShade} />
+          <stop offset="48%" stopColor={metalBody} />
+          <stop offset="100%" stopColor={metalShade} />
+        </linearGradient>
+      </defs>
+
+      {/* Suspension chain */}
+      <line
+        x1={0}
+        y1={0}
+        x2={0}
+        y2={chainLength}
+        stroke={pal.ink}
+        strokeWidth={2.4}
+        strokeDasharray="6 4"
+      />
+      <circle
+        cx={0}
+        cy={chainLength}
+        r={5}
+        fill="none"
+        stroke={pal.ink}
+        strokeWidth={2.2}
+      />
+
+      {/* Lantern assembly positioned at end of chain */}
+      <g transform={`translate(0 ${chainLength + 8})`}>
+        {/* Flickering ambient warm radial glow */}
+        <circle
+          cx={0}
+          cy={38}
+          r={138 * flickerWave}
+          fill={`url(#lantern-halo-${uid})`}
+          pointerEvents="none"
+        />
+
+        {variant === "brass" ? (
+          <>
+            {/* Pointed pierced brass dome cap */}
+            <path
+              d="M 0 -4 Q 16 10 22 20 L -22 20 Q -16 10 0 -4 Z"
+              fill={`url(#lantern-metal-${uid})`}
+              stroke={pal.ink}
+              strokeWidth={2.2}
+              strokeLinejoin="round"
+            />
+            {/* Pierced hexagonal lantern chamber */}
+            <path
+              d="M -20 20 L -15 58 L 15 58 L 20 20 Z"
+              fill={pal.sunGlow}
+              stroke={pal.ink}
+              strokeWidth={2.4}
+              strokeLinejoin="round"
+            />
+            {/* Inner flickering flame core */}
+            <ellipse
+              cx={0}
+              cy={40}
+              rx={7 * flickerWave}
+              ry={12 * flickerWave}
+              fill={pal.cream}
+              opacity={0.95}
+            />
+            {/* Vertical brass mullions & filigree arch */}
+            <path
+              d="M -9 20 L -7 58 M 9 20 L 7 58 M -18 32 Q 0 22 18 32"
+              fill="none"
+              stroke={metalShade}
+              strokeWidth={2}
+            />
+            {/* Base collar and finial drop */}
+            <path
+              d="M -18 58 L 18 58 L 10 68 L -10 68 Z"
+              fill={`url(#lantern-metal-${uid})`}
+              stroke={pal.ink}
+              strokeWidth={2}
+              strokeLinejoin="round"
+            />
+            <path
+              d="M 0 68 L 0 78"
+              stroke={pal.ink}
+              strokeWidth={2.2}
+              strokeLinecap="round"
+            />
+            <circle cx={0} cy={80} r={3.2} fill={metalBody} stroke={pal.ink} strokeWidth={1.6} />
+          </>
+        ) : (
+          <>
+            {/* Clay vessel lantern */}
+            <path
+              d="M -14 8 C -24 22 -24 50 -14 64 L 14 64 C 24 50 24 22 14 8 Z"
+              fill={`url(#lantern-metal-${uid})`}
+              stroke={pal.ink}
+              strokeWidth={2.4}
+              strokeLinejoin="round"
+            />
+            {/* Arched clay cutout window */}
+            <path
+              d="M -9 52 L -9 30 Q 0 18 9 30 L 9 52 Z"
+              fill={pal.sunGlow}
+              stroke={pal.ink}
+              strokeWidth={1.6}
+            />
+            <ellipse
+              cx={0}
+              cy={40}
+              rx={5.5 * flickerWave}
+              ry={9.5 * flickerWave}
+              fill={pal.cream}
+            />
+            <rect
+              x={-16}
+              y={4}
+              width={32}
+              height={7}
+              rx={3}
+              fill={metalShade}
+              stroke={pal.ink}
+              strokeWidth={1.8}
+            />
+          </>
+        )}
+      </g>
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 8. StarField — Twinkling deterministic multi-tier starfield + crescent moon
+ * ============================================================================ */
+
+export type StarFieldProps = {
+  pal: Palette;
+  xOffset?: number;
+  yOffset?: number;
+  width?: number;
+  height?: number;
+  count?: number;
+  t?: number;
+  intensity?: number;
+  seed?: number;
+  crescentMoon?: boolean;
+  moonX?: number;
+  moonY?: number;
+  moonRadius?: number;
+};
+
+export const StarField: React.FC<StarFieldProps> = ({
+  pal,
+  xOffset = -80,
+  yOffset = 20,
+  width = 1240,
+  height = 520,
+  count = 64,
+  t = 0,
+  intensity = 1,
+  seed = 811,
+  crescentMoon = false,
+  moonX = 830,
+  moonY = 175,
+  moonRadius = 38,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const clampedIntensity = clamp01(intensity);
+
+  const stars = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: count }, (_, idx) => {
+      const tier = idx % 11 === 0 ? 2 : idx % 3 === 0 ? 1 : 0;
+      return {
+        x: xOffset + rand() * width,
+        y: yOffset + rand() * height,
+        r: tier === 2 ? 2.4 + rand() * 1.4 : tier === 1 ? 1.4 + rand() * 1.1 : 0.7 + rand() * 0.8,
+        tier,
+        phase: rand() * Math.PI * 2,
+        speed: 0.65 + rand() * 1.4,
+        warm: rand() > 0.65,
+      };
+    });
+  }, [count, xOffset, yOffset, width, height, seed]);
+
+  if (clampedIntensity <= 0.01) return null;
+
+  return (
+    <g opacity={clampedIntensity} pointerEvents="none">
+      <defs>
+        <radialGradient id={`moon-glow-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={pal.cream} stopOpacity={0.42} />
+          <stop offset="45%" stopColor={pal.sunGlow} stopOpacity={0.18} />
+          <stop offset="100%" stopColor={pal.sunGlow} stopOpacity={0} />
+        </radialGradient>
+        {crescentMoon && (
+          <mask id={`crescent-mask-${uid}`}>
+            <rect
+              x={moonX - moonRadius * 2}
+              y={moonY - moonRadius * 2}
+              width={moonRadius * 4}
+              height={moonRadius * 4}
+              fill="white"
+            />
+            <circle
+              cx={moonX - moonRadius * 0.38}
+              cy={moonY - moonRadius * 0.16}
+              r={moonRadius * 0.88}
+              fill="black"
+            />
+          </mask>
+        )}
+      </defs>
+
+      {stars.map((s, idx) => {
+        const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        const fill = s.warm ? pal.saffronLight : pal.cream;
+        return (
+          <g key={idx} opacity={twinkle}>
+            <circle cx={s.x} cy={s.y} r={s.r} fill={fill} />
+            {s.tier === 2 && (
+              <path
+                d={`M ${s.x - s.r * 3.2} ${s.y} L ${s.x + s.r * 3.2} ${s.y} M ${s.x} ${s.y - s.r * 3.2} L ${s.x} ${s.y + s.r * 3.2}`}
+                stroke={fill}
+                strokeWidth={1.1}
+                strokeLinecap="round"
+                opacity={0.75}
+              />
+            )}
+          </g>
+        );
+      })}
+
+      {crescentMoon && (
+        <g>
+          <circle
+            cx={moonX}
+            cy={moonY}
+            r={moonRadius * 2.8}
+            fill={`url(#moon-glow-${uid})`}
+          />
+          <circle
+            cx={moonX}
+            cy={moonY}
+            r={moonRadius}
+            fill={pal.cream}
+            mask={`url(#crescent-mask-${uid})`}
+          />
+        </g>
+      )}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 9. ArchitecturalWall — Textured sandstone/plaster wall with masonry & niches
+ * ============================================================================ */
+
+export type ArchitecturalWallProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  niches?: number;
+  courses?: number;
+  coping?: boolean;
+  seed?: number;
+  opacity?: number;
+};
+
+export const ArchitecturalWall: React.FC<ArchitecturalWallProps> = ({
+  pal,
+  x = -80,
+  y = 480,
+  width = 1240,
+  height = 420,
+  niches = 3,
+  courses = 9,
+  coping = true,
+  seed = 919,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+
+  const plasterLight = shade(pal.paper, pal.cream, 0.3);
+  const plasterMid = pal.paperDeep;
+  const plasterWarm = shade(pal.ground, pal.paperDeep, 0.5);
+  const mortarColor = shade(pal.inkSoft, pal.groundDeep, 0.3);
+  const nicheRecess = shade(pal.groundDeep, pal.ink, 0.44);
+
+  const masonry = useMemo(() => {
+    const rand = mulberry32(seed);
+    const courseH = height / Math.max(2, courses);
+    const blocks: Array<{
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      tint: number;
+    }> = [];
+    for (let row = 0; row < courses; row++) {
+      const rowY = row * courseH;
+      const offset = (row % 2) * 38;
+      let cursor = -offset;
+      while (cursor < width) {
+        const bw = 66 + rand() * 32;
+        if (rand() > 0.62) {
+          blocks.push({
+            x: cursor,
+            y: rowY,
+            w: bw,
+            h: courseH,
+            tint: rand(),
+          });
+        }
+        cursor += bw;
+      }
+    }
+    return { courseH, blocks };
+  }, [width, height, courses, seed]);
+
+  const nichePositions = useMemo(() => {
+    if (niches <= 0) return [];
+    const span = width / (niches + 1);
+    return Array.from({ length: niches }, (_, idx) => span * (idx + 1));
+  }, [niches, width]);
+
+  const nicheW = Math.min(72, width / Math.max(4, niches * 3.2));
+  const nicheH = Math.min(138, height * 0.42);
+  const nicheTopY = height * 0.22;
+
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      <defs>
+        <linearGradient id={`wall-face-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={plasterLight} />
+          <stop offset="65%" stopColor={plasterMid} />
+          <stop offset="100%" stopColor={plasterWarm} />
+        </linearGradient>
+        <linearGradient id={`wall-ao-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={pal.ink} stopOpacity={0} />
+          <stop offset="100%" stopColor={pal.ink} stopOpacity={0.32} />
+        </linearGradient>
+        <linearGradient id={`wall-niche-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={pal.ink} stopOpacity={0.48} />
+          <stop offset="55%" stopColor={nicheRecess} stopOpacity={0.34} />
+          <stop offset="100%" stopColor={plasterWarm} stopOpacity={0.18} />
+        </linearGradient>
+        <clipPath id={`wall-clip-${uid}`}>
+          <rect x={0} y={0} width={width} height={height} />
+        </clipPath>
+      </defs>
+
+      {/* Base wall surface */}
+      <rect
+        x={0}
+        y={0}
+        width={width}
+        height={height}
+        fill={`url(#wall-face-${uid})`}
+        stroke={pal.ink}
+        strokeWidth={2.4}
+      />
+
+      {/* Running-bond masonry texture & subtle weathered stone patches */}
+      <g clipPath={`url(#wall-clip-${uid})`}>
+        {masonry.blocks.map((blk, idx) => (
+          <rect
+            key={idx}
+            x={blk.x}
+            y={blk.y}
+            width={blk.w}
+            height={blk.h}
+            fill={blk.tint > 0.5 ? plasterLight : plasterWarm}
+            opacity={0.26}
+          />
+        ))}
+        {Array.from({ length: courses }, (_, rIdx) => {
+          const ly = rIdx * masonry.courseH;
+          return (
+            <line
+              key={rIdx}
+              x1={0}
+              y1={ly}
+              x2={width}
+              y2={ly}
+              stroke={mortarColor}
+              strokeWidth={1.2}
+              opacity={0.22}
+            />
+          );
+        })}
+
+        {/* Recessed pointed niche alcoves */}
+        {nichePositions.map((nx, idx) => {
+          const halfNW = nicheW * 0.5;
+          const archSpring = nicheTopY + nicheH * 0.36;
+          const nicheBottom = nicheTopY + nicheH;
+          const nichePath = `M ${nx - halfNW} ${nicheBottom} L ${nx - halfNW} ${archSpring} Q ${nx - halfNW} ${nicheTopY + 8} ${nx} ${nicheTopY} Q ${nx + halfNW} ${nicheTopY + 8} ${nx + halfNW} ${archSpring} L ${nx + halfNW} ${nicheBottom} Z`;
+          return (
+            <g key={idx}>
+              <path
+                d={nichePath}
+                fill={`url(#wall-niche-${uid})`}
+                stroke={pal.ink}
+                strokeWidth={2}
+                strokeLinejoin="round"
+              />
+              {/* Inner left cast shadow for recessed relief */}
+              <path
+                d={`M ${nx - halfNW + 2} ${nicheBottom - 2} L ${nx - halfNW + 2} ${archSpring} Q ${nx - halfNW + 2} ${nicheTopY + 12} ${nx} ${nicheTopY + 3}`}
+                fill="none"
+                stroke={pal.ink}
+                strokeWidth={4}
+                opacity={0.24}
+              />
+              {/* Carved sill ledge */}
+              <rect
+                x={nx - halfNW - 5}
+                y={nicheBottom - 2}
+                width={nicheW + 10}
+                height={7}
+                rx={1.5}
+                fill={plasterLight}
+                stroke={pal.ink}
+                strokeWidth={1.6}
+              />
+            </g>
+          );
+        })}
+
+        {/* Ground-contact ambient occlusion gradient */}
+        <rect
+          x={0}
+          y={height * 0.72}
+          width={width}
+          height={height * 0.28}
+          fill={`url(#wall-ao-${uid})`}
+        />
+      </g>
+
+      {/* Upper coping stone cornice */}
+      {coping && (
+        <g>
+          <rect
+            x={-6}
+            y={-12}
+            width={width + 12}
+            height={16}
+            rx={2}
+            fill={plasterLight}
+            stroke={pal.ink}
+            strokeWidth={2.2}
+          />
+          <line
+            x1={-4}
+            y1={7}
+            x2={width + 4}
+            y2={7}
+            stroke={pal.ink}
+            strokeWidth={1.6}
+            opacity={0.28}
+          />
+        </g>
+      )}
+    </g>
+  );
+};

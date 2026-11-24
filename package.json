@@ -1,0 +1,73 @@
+{
+  "name": "islamic-motion-engine",
+  "version": "1.0.0",
+  "description": "Open-source deterministic Islamic motion video engine built on Remotion with selectable visual styles, Tafsir Al-Muyassar bubbles, and word-level Quranic audio sync.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/he4a00/islamic-motion-engine.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "remotion",
+    "islamic",
+    "quran",
+    "motion-graphics",
+    "video-engine",
+    "arabic",
+    "svg",
+    "tafsir",
+    "open-source"
+  ],
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "bin": {
+    "islamic-motion": "./scripts/cli.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@remotion/bundler": "4.0.541",
+    "@remotion/cli": "4.0.541",
+    "@remotion/renderer": "4.0.541",
+    "ffmpeg-ffprobe-static": "^6.1.2-rc.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.541"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.541",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.12.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
+    "doctor": "node scripts/cli.mjs doctor",
+    "setup": "node scripts/cli.mjs setup",
+    "new": "node scripts/cli.mjs new",
+    "styles": "node scripts/cli.mjs styles",
+    "assets": "node scripts/cli.mjs assets",
+    "new-asset": "node scripts/cli.mjs new-asset",
+    "compare": "node scripts/cli.mjs compare",
+    "cli": "node scripts/cli.mjs",
+    "fetch:demo-audio": "node scripts/fetch-demo-audio.mjs",
+    "prepare:story": "node scripts/prepare-story.mjs",
+    "ingest:audio": "node scripts/ingest-audio.mjs",
+    "validate": "node scripts/validate-stories.mjs",
+    "stills": "node scripts/render-stills.mjs",
+    "render:story": "remotion render src/index.ts",
+    "mcp:engine": "node mcp/engine/server.mjs",
+    "social:export": "node extras/social/export-social.mjs",
+    "social:publish": "node extras/social/publish.mjs",
+    "social:growth": "node extras/social/growth-report.mjs",
+    "social:reels": "node extras/social/cut-reels.mjs",
+    "social:mcp": "node extras/social/mcp-social-publisher/server.mjs"
+  }
+}

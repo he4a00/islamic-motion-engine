@@ -1,0 +1,242 @@
+{
+  "kind": "quran",
+  "id": "ImranReflection",
+  "title": "آل عمران 191-191",
+  "surah": 3,
+  "surahName": "آل عمران",
+  "from": 191,
+  "to": 191,
+  "audio": {
+    "file": "audio/imran-reflection.mp3",
+    "durationMs": 32616,
+    "chapterStartMs": 0,
+    "chapterEndMs": 32616,
+    "remastered": true
+  },
+  "verses": [
+    {
+      "key": "3:191",
+      "number": 191,
+      "text": "ٱلَّذِينَ يَذْكُرُونَ ٱللَّهَ قِيَـٰمًا وَقُعُودًا وَعَلَىٰ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِى خَلْقِ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ رَبَّنَا مَا خَلَقْتَ هَـٰذَا بَـٰطِلًا سُبْحَـٰنَكَ فَقِنَا عَذَابَ ٱلنَّارِ",
+      "english": "Who remember Allāh while standing or sitting or [lying] on their sides and give thought to the creation of the heavens and the earth, [saying], \"Our Lord, You did not create this aimlessly; exalted are You [above such a thing]; then protect us from the punishment of the Fire.",
+      "tafsir": "الذين يذكرون الله في جميع أحوالهم: قيامًا وقعودًا وعلى جنوبهم، وهم يتدبرون في خلق السموات والأرض، قائلين: يا ربنا ما أوجدت هذا الخلق عبثًا، فأنت منزَّه عن ذلك، فاصْرِف عنا عذاب النار.",
+      "tafsirEnglish": null,
+      "startMs": 0,
+      "endMs": 32616,
+      "words": [
+        {
+          "pos": 1,
+          "text": "ٱلَّذِينَ",
+          "translation": "Those who"
+        },
+        {
+          "pos": 2,
+          "text": "يَذْكُرُونَ",
+          "translation": "remember"
+        },
+        {
+          "pos": 3,
+          "text": "ٱللَّهَ",
+          "translation": "Allah"
+        },
+        {
+          "pos": 4,
+          "text": "قِيَـٰمًۭا",
+          "translation": "standing"
+        },
+        {
+          "pos": 5,
+          "text": "وَقُعُودًۭا",
+          "translation": "and sitting"
+        },
+        {
+          "pos": 6,
+          "text": "وَعَلَىٰ",
+          "translation": "and on"
+        },
+        {
+          "pos": 7,
+          "text": "جُنُوبِهِمْ",
+          "translation": "their sides"
+        },
+        {
+          "pos": 8,
+          "text": "وَيَتَفَكَّرُونَ",
+          "translation": "and they reflect"
+        },
+        {
+          "pos": 9,
+          "text": "فِى",
+          "translation": "on"
+        },
+        {
+          "pos": 10,
+          "text": "خَلْقِ",
+          "translation": "(the) creation"
+        },
+        {
+          "pos": 11,
+          "text": "ٱلسَّمَـٰوَٰتِ",
+          "translation": "(of) the heavens"
+        },
+        {
+          "pos": 12,
+          "text": "وَٱلْأَرْضِ",
+          "translation": "and the earth"
+        },
+        {
+          "pos": 13,
+          "text": "رَبَّنَا",
+          "translation": "Our Lord"
+        },
+        {
+          "pos": 14,
+          "text": "مَا",
+          "translation": "not"
+        },
+        {
+          "pos": 15,
+          "text": "خَلَقْتَ",
+          "translation": "You have created"
+        },
+        {
+          "pos": 16,
+          "text": "هَـٰذَا",
+          "translation": "this"
+        },
+        {
+          "pos": 17,
+          "text": "بَـٰطِلًۭا",
+          "translation": "(in) vain"
+        },
+        {
+          "pos": 18,
+          "text": "سُبْحَـٰنَكَ",
+          "translation": "Glory be to You"
+        },
+        {
+          "pos": 19,
+          "text": "فَقِنَا",
+          "translation": "so save us"
+        },
+        {
+          "pos": 20,
+          "text": "عَذَابَ",
+          "translation": "(from the) punishment"
+        },
+        {
+          "pos": 21,
+          "text": "ٱلنَّارِ",
+          "translation": "(of) the Fire"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 0,
+          "endMs": 1589
+        },
+        {
+          "pos": 2,
+          "startMs": 1589,
+          "endMs": 3475
+        },
+        {
+          "pos": 3,
+          "startMs": 3475,
+          "endMs": 4617
+        },
+        {
+          "pos": 4,
+          "startMs": 4617,
+          "endMs": 6702
+        },
+        {
+          "pos": 5,
+          "startMs": 6702,
+          "endMs": 9035
+        },
+        {
+          "pos": 6,
+          "startMs": 9035,
+          "endMs": 10624
+        },
+        {
+          "pos": 7,
+          "startMs": 10624,
+          "endMs": 12312
+        },
+        {
+          "pos": 8,
+          "startMs": 12312,
+          "endMs": 15042
+        },
+        {
+          "pos": 9,
+          "startMs": 15042,
+          "endMs": 15737
+        },
+        {
+          "pos": 10,
+          "startMs": 15737,
+          "endMs": 16482
+        },
+        {
+          "pos": 11,
+          "startMs": 16482,
+          "endMs": 18964
+        },
+        {
+          "pos": 12,
+          "startMs": 18964,
+          "endMs": 20652
+        },
+        {
+          "pos": 13,
+          "startMs": 20652,
+          "endMs": 21992
+        },
+        {
+          "pos": 14,
+          "startMs": 21992,
+          "endMs": 22687
+        },
+        {
+          "pos": 15,
+          "startMs": 22687,
+          "endMs": 23680
+        },
+        {
+          "pos": 16,
+          "startMs": 23680,
+          "endMs": 25070
+        },
+        {
+          "pos": 17,
+          "startMs": 25070,
+          "endMs": 26956
+        },
+        {
+          "pos": 18,
+          "startMs": 26956,
+          "endMs": 28644
+        },
+        {
+          "pos": 19,
+          "startMs": 28644,
+          "endMs": 29835
+        },
+        {
+          "pos": 20,
+          "startMs": 29835,
+          "endMs": 31026
+        },
+        {
+          "pos": 21,
+          "startMs": 31026,
+          "endMs": 32616
+        }
+      ]
+    }
+  ]
+}

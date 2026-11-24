@@ -1,0 +1,26 @@
+{
+  "name": "create-islamic-motion",
+  "version": "1.0.0",
+  "description": "Zero-dependency bootstrapper CLI to scaffold an Islamic Motion Engine studio workspace.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create-islamic-motion": "./bin/create-islamic-motion.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "keywords": [
+    "islamic-motion",
+    "remotion",
+    "quran",
+    "video-engine",
+    "cli",
+    "starter"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,27 @@
+THIRD-PARTY SOFTWARE, FONT, AND DATA NOTICES
+
+Islamic Motion Engine is licensed under the MIT License (see LICENSE).
+It relies on and redistributes the following third-party components, each
+governed by its respective license terms:
+
+1. Remotion (remotion, @remotion/cli, @remotion/bundler, @remotion/renderer)
+   - Remotion is NOT MIT-licensed. It is licensed under the Remotion License.
+   - Free for individuals and companies with up to 3 people; commercial
+     licensing is required for larger organizations.
+   - Full license terms: https://www.remotion.dev/docs/license
+
+2. Amiri & Amiri Quran Fonts (public/fonts/Amiri-*.ttf, AmiriQuran-Regular.ttf)
+   - Copyright (c) The Amiri Project Authors
+   - Licensed under the SIL Open Font License, Version 1.1.
+   - Full text: public/fonts/OFL-Amiri.txt
+
+3. Cairo Font (public/fonts/Cairo-Variable.ttf)
+   - Copyright (c) The Cairo Project Authors
+   - Licensed under the SIL Open Font License, Version 1.1.
+   - Full text: public/fonts/OFL-Cairo.txt
+
+4. Quranic Text, Word Timings & Tafsir Al-Muyassar
+   - Fetched on demand via the Quran.com API v4 / QuranCDN.
+   - Users are responsible for complying with the license and copyright
+     terms of any recitation audio they download or supply locally.
+   - This repository ships no third-party MP3 recitation binaries.

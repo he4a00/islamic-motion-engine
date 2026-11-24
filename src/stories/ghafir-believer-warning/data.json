@@ -1,0 +1,534 @@
+{
+  "kind": "quran",
+  "id": "GhafirBelieverWarning",
+  "title": "غافر 30-33",
+  "surah": 40,
+  "surahName": "غافر",
+  "from": 30,
+  "to": 33,
+  "audio": {
+    "file": "audio/ghafir-believer-warning.mp3",
+    "durationMs": 46560,
+    "chapterStartMs": 0,
+    "chapterEndMs": 46560,
+    "remastered": true
+  },
+  "verses": [
+    {
+      "key": "40:30",
+      "number": 30,
+      "text": "وَقَالَ ٱلَّذِىٓ ءَامَنَ يَـٰقَوْمِ إِنِّىٓ أَخَافُ عَلَيْكُم مِّثْلَ يَوْمِ ٱلْأَحْزَابِ",
+      "english": "And he who believed said, \"O my people, indeed I fear for you [a fate] like the day of the companies -",
+      "tafsir": "وقال الرجل المؤمن من آل فرعون لفرعون وملئه واعظًا ومحذرًا: إني أخاف عليكم إن قتلتم موسى، مثل يوم الأحزاب الذين تحزَّبوا على أنبيائهم.",
+      "tafsirEnglish": null,
+      "startMs": 0,
+      "endMs": 11395,
+      "words": [
+        {
+          "pos": 1,
+          "text": "وَقَالَ",
+          "translation": "And said"
+        },
+        {
+          "pos": 2,
+          "text": "ٱلَّذِىٓ",
+          "translation": "(he) who"
+        },
+        {
+          "pos": 3,
+          "text": "ءَامَنَ",
+          "translation": "believed"
+        },
+        {
+          "pos": 4,
+          "text": "يَـٰقَوْمِ",
+          "translation": "O my people"
+        },
+        {
+          "pos": 5,
+          "text": "إِنِّىٓ",
+          "translation": "Indeed I"
+        },
+        {
+          "pos": 6,
+          "text": "أَخَافُ",
+          "translation": "[I] fear"
+        },
+        {
+          "pos": 7,
+          "text": "عَلَيْكُم",
+          "translation": "for you"
+        },
+        {
+          "pos": 8,
+          "text": "مِّثْلَ",
+          "translation": "like"
+        },
+        {
+          "pos": 9,
+          "text": "يَوْمِ",
+          "translation": "(the) day"
+        },
+        {
+          "pos": 10,
+          "text": "ٱلْأَحْزَابِ",
+          "translation": "(of) the companies"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 0,
+          "endMs": 1144
+        },
+        {
+          "pos": 2,
+          "startMs": 1144,
+          "endMs": 2410
+        },
+        {
+          "pos": 3,
+          "startMs": 2410,
+          "endMs": 3390
+        },
+        {
+          "pos": 4,
+          "startMs": 3390,
+          "endMs": 4901
+        },
+        {
+          "pos": 5,
+          "startMs": 4901,
+          "endMs": 5963
+        },
+        {
+          "pos": 6,
+          "startMs": 5963,
+          "endMs": 6943
+        },
+        {
+          "pos": 7,
+          "startMs": 6943,
+          "endMs": 8127
+        },
+        {
+          "pos": 8,
+          "startMs": 8127,
+          "endMs": 8862
+        },
+        {
+          "pos": 9,
+          "startMs": 8862,
+          "endMs": 9801
+        },
+        {
+          "pos": 10,
+          "startMs": 9801,
+          "endMs": 11395
+        }
+      ]
+    },
+    {
+      "key": "40:31",
+      "number": 31,
+      "text": "مِثْلَ دَأْبِ قَوْمِ نُوحٍ وَعَادٍ وَثَمُودَ وَٱلَّذِينَ مِنۢ بَعْدِهِمْ ۚ وَمَا ٱللَّهُ يُرِيدُ ظُلْمًا لِّلْعِبَادِ",
+      "english": "Like the custom of the people of Noah and of ʿAad and Thamūd and those after them. And Allāh wants no injustice for [His] servants.",
+      "tafsir": "مثلَ عادة قوم نوح وعاد وثمود ومَن جاء بعدهم في الكفر والتكذيب، أهلكهم الله بسبب ذلك. وما الله سبحانه يريد ظلمًا للعباد، فيعذبهم بغير ذنب أذنبوه. تعالى الله عن الظلم والنقص علوًا كبيرًا.",
+      "tafsirEnglish": null,
+      "startMs": 11395,
+      "endMs": 25690,
+      "words": [
+        {
+          "pos": 1,
+          "text": "مِثْلَ",
+          "translation": "Like"
+        },
+        {
+          "pos": 2,
+          "text": "دَأْبِ",
+          "translation": "(the) plight"
+        },
+        {
+          "pos": 3,
+          "text": "قَوْمِ",
+          "translation": "(of the) people"
+        },
+        {
+          "pos": 4,
+          "text": "نُوحٍۢ",
+          "translation": "(of) Nuh"
+        },
+        {
+          "pos": 5,
+          "text": "وَعَادٍۢ",
+          "translation": "and Aad"
+        },
+        {
+          "pos": 6,
+          "text": "وَثَمُودَ",
+          "translation": "and Thamud"
+        },
+        {
+          "pos": 7,
+          "text": "وَٱلَّذِينَ",
+          "translation": "and those"
+        },
+        {
+          "pos": 8,
+          "text": "مِنۢ",
+          "translation": "after them"
+        },
+        {
+          "pos": 9,
+          "text": "بَعْدِهِمْ ۚ",
+          "translation": "after them"
+        },
+        {
+          "pos": 10,
+          "text": "وَمَا",
+          "translation": "And Allah (does) not"
+        },
+        {
+          "pos": 11,
+          "text": "ٱللَّهُ",
+          "translation": "And Allah (does) not"
+        },
+        {
+          "pos": 12,
+          "text": "يُرِيدُ",
+          "translation": "want"
+        },
+        {
+          "pos": 13,
+          "text": "ظُلْمًۭا",
+          "translation": "injustice"
+        },
+        {
+          "pos": 14,
+          "text": "لِّلْعِبَادِ",
+          "translation": "for (His) slaves"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 11395,
+          "endMs": 11982
+        },
+        {
+          "pos": 2,
+          "startMs": 11982,
+          "endMs": 12569
+        },
+        {
+          "pos": 3,
+          "startMs": 12569,
+          "endMs": 13313
+        },
+        {
+          "pos": 4,
+          "startMs": 13313,
+          "endMs": 14253
+        },
+        {
+          "pos": 5,
+          "startMs": 14253,
+          "endMs": 15545
+        },
+        {
+          "pos": 6,
+          "startMs": 15545,
+          "endMs": 16837
+        },
+        {
+          "pos": 7,
+          "startMs": 16837,
+          "endMs": 18443
+        },
+        {
+          "pos": 8,
+          "startMs": 18443,
+          "endMs": 19030
+        },
+        {
+          "pos": 9,
+          "startMs": 19030,
+          "endMs": 20205
+        },
+        {
+          "pos": 10,
+          "startMs": 20205,
+          "endMs": 21106
+        },
+        {
+          "pos": 11,
+          "startMs": 21106,
+          "endMs": 22007
+        },
+        {
+          "pos": 12,
+          "startMs": 22007,
+          "endMs": 23104
+        },
+        {
+          "pos": 13,
+          "startMs": 23104,
+          "endMs": 24240
+        },
+        {
+          "pos": 14,
+          "startMs": 24240,
+          "endMs": 25690
+        }
+      ]
+    },
+    {
+      "key": "40:32",
+      "number": 32,
+      "text": "وَيَـٰقَوْمِ إِنِّىٓ أَخَافُ عَلَيْكُمْ يَوْمَ ٱلتَّنَادِ",
+      "english": "And O my people, indeed I fear for you the Day of Calling -",
+      "tafsir": "ويا قوم إني أخاف عليكم عقاب يوم القيامة، يوم ينادي فيه بعض الناس بعضًا; من هول الموقف في ذلك اليوم.",
+      "tafsirEnglish": null,
+      "startMs": 25690,
+      "endMs": 33246,
+      "words": [
+        {
+          "pos": 1,
+          "text": "وَيَـٰقَوْمِ",
+          "translation": "And O my people"
+        },
+        {
+          "pos": 2,
+          "text": "إِنِّىٓ",
+          "translation": "Indeed, I"
+        },
+        {
+          "pos": 3,
+          "text": "أَخَافُ",
+          "translation": "[I] fear"
+        },
+        {
+          "pos": 4,
+          "text": "عَلَيْكُمْ",
+          "translation": "for you"
+        },
+        {
+          "pos": 5,
+          "text": "يَوْمَ",
+          "translation": "(the) Day"
+        },
+        {
+          "pos": 6,
+          "text": "ٱلتَّنَادِ",
+          "translation": "(of) Calling"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 25690,
+          "endMs": 27569
+        },
+        {
+          "pos": 2,
+          "startMs": 27569,
+          "endMs": 28631
+        },
+        {
+          "pos": 3,
+          "startMs": 28631,
+          "endMs": 29611
+        },
+        {
+          "pos": 4,
+          "startMs": 29611,
+          "endMs": 30795
+        },
+        {
+          "pos": 5,
+          "startMs": 30795,
+          "endMs": 31734
+        },
+        {
+          "pos": 6,
+          "startMs": 31734,
+          "endMs": 33246
+        }
+      ]
+    },
+    {
+      "key": "40:33",
+      "number": 33,
+      "text": "يَوْمَ تُوَلُّونَ مُدْبِرِينَ مَا لَكُم مِّنَ ٱللَّهِ مِنْ عَاصِمٍ ۗ وَمَن يُضْلِلِ ٱللَّهُ فَمَا لَهُۥ مِنْ هَادٍ",
+      "english": "The Day you will turn your backs fleeing; there is not for you from Allāh any protector. And whoever Allāh sends astray - there is not for him any guide.",
+      "tafsir": "يوم تولون ذاهبين هاربين، ما لكم من الله من مانع يمنعكم وناصر ينصركم. ومَن يخذله الله ولم يوفقه إلى رشده، فما له من هاد يهديه إلى الحق والصواب.",
+      "tafsirEnglish": null,
+      "startMs": 33246,
+      "endMs": 46560,
+      "words": [
+        {
+          "pos": 1,
+          "text": "يَوْمَ",
+          "translation": "A Day"
+        },
+        {
+          "pos": 2,
+          "text": "تُوَلُّونَ",
+          "translation": "you will turn back"
+        },
+        {
+          "pos": 3,
+          "text": "مُدْبِرِينَ",
+          "translation": "fleeing"
+        },
+        {
+          "pos": 4,
+          "text": "مَا",
+          "translation": "not"
+        },
+        {
+          "pos": 5,
+          "text": "لَكُم",
+          "translation": "for you"
+        },
+        {
+          "pos": 6,
+          "text": "مِّنَ",
+          "translation": "from"
+        },
+        {
+          "pos": 7,
+          "text": "ٱللَّهِ",
+          "translation": "Allah"
+        },
+        {
+          "pos": 8,
+          "text": "مِنْ",
+          "translation": "any"
+        },
+        {
+          "pos": 9,
+          "text": "عَاصِمٍۢ ۗ",
+          "translation": "protector"
+        },
+        {
+          "pos": 10,
+          "text": "وَمَن",
+          "translation": "And whoever"
+        },
+        {
+          "pos": 11,
+          "text": "يُضْلِلِ",
+          "translation": "Allah lets go astray"
+        },
+        {
+          "pos": 12,
+          "text": "ٱللَّهُ",
+          "translation": "Allah lets go astray"
+        },
+        {
+          "pos": 13,
+          "text": "فَمَا",
+          "translation": "then not"
+        },
+        {
+          "pos": 14,
+          "text": "لَهُۥ",
+          "translation": "for him"
+        },
+        {
+          "pos": 15,
+          "text": "مِنْ",
+          "translation": "any"
+        },
+        {
+          "pos": 16,
+          "text": "هَادٍۢ",
+          "translation": "guide"
+        }
+      ],
+      "segments": [
+        {
+          "pos": 1,
+          "startMs": 33246,
+          "endMs": 34157
+        },
+        {
+          "pos": 2,
+          "startMs": 34157,
+          "endMs": 35584
+        },
+        {
+          "pos": 3,
+          "startMs": 35584,
+          "endMs": 36931
+        },
+        {
+          "pos": 4,
+          "startMs": 36931,
+          "endMs": 37486
+        },
+        {
+          "pos": 5,
+          "startMs": 37486,
+          "endMs": 38080
+        },
+        {
+          "pos": 6,
+          "startMs": 38080,
+          "endMs": 38595
+        },
+        {
+          "pos": 7,
+          "startMs": 38595,
+          "endMs": 39506
+        },
+        {
+          "pos": 8,
+          "startMs": 39506,
+          "endMs": 39902
+        },
+        {
+          "pos": 9,
+          "startMs": 39902,
+          "endMs": 41249
+        },
+        {
+          "pos": 10,
+          "startMs": 41249,
+          "endMs": 42002
+        },
+        {
+          "pos": 11,
+          "startMs": 42002,
+          "endMs": 42953
+        },
+        {
+          "pos": 12,
+          "startMs": 42953,
+          "endMs": 43864
+        },
+        {
+          "pos": 13,
+          "startMs": 43864,
+          "endMs": 44617
+        },
+        {
+          "pos": 14,
+          "startMs": 44617,
+          "endMs": 45211
+        },
+        {
+          "pos": 15,
+          "startMs": 45211,
+          "endMs": 45607
+        },
+        {
+          "pos": 16,
+          "startMs": 45607,
+          "endMs": 46560
+        }
+      ]
+    }
+  ]
+}

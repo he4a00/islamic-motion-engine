@@ -1,0 +1,11 @@
+---
+description: Islamic Motion Engine core rules, theological integrity, and render gates
+globs: ["**/*"]
+alwaysApply: true
+---
+
+Follow `AGENTS.md` in the repository root for all work:
+- Keep prophets faceless with `CelestialFaceLight` and angels with `AngelWings`.
+- Follow the Audio + Instructions -> `lint`/`validate` -> `stills` -> User Confirmation -> `render` workflow.
+- Support selectable visual styles (`parchment-storybook`, `illuminated-manuscript`, `celestial-nocturne`, `archival-woodblock`, `desert-fresco`).
+- Never use exclamation marks in responses, docs, or comments.
