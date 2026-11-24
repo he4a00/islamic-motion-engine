@@ -5,26 +5,26 @@ Open-source deterministic Islamic motion video engine built on [Remotion](https:
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-20.19%2B%20%7C%2022%2B%20%7C%2024%2B-339933.svg)](package.json)
 [![Remotion](https://img.shields.io/badge/Remotion-4.0.541-0b84f3.svg)](https://www.remotion.dev/)
+[![CI](https://github.com/he4a00/islamic-motion-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/he4a00/islamic-motion-engine/actions/workflows/ci.yml)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
+[Core Workflow](#core-workflow) · [Visual Styles](#selectable-visual-styles-8-presets) · [Multi-Format](#multi-format-output-916-169-11) · [Installation](#installation--quick-preview) · [CLI Reference](#interactive-cli-reference) · [Architecture](#project-architecture) · [Documentation](#documentation) · [Contribute](#contribute-fork--good-first-prs)
 
 ---
 
 ## Core Workflow
 
+```mermaid
+flowchart LR
+  S1["1. Prepare & Align"] --> S2["2. Direct & Style"] --> S3["3. Validate & Stills"] --> S4["4. Confirm & Render"]
 ```
-Audio + Instructions
-        |
-        v
-1. Prepare & Align       npm run new  /  npm run prepare:story   (local audio or safe Quran.com API)
-        |
-        v
-2. Direct & Style        src/stories/<slug>/direction.ts   (8 visual styles, 5 puppet styles, 3 formats)
-        |
-        v
-3. Validate & Stills     npm run lint && npm run validate -- --strict-craft && npm run stills -- --id <slug> --beats
-        |
-        v
-4. Confirm & Render      Inspect PNGs -> confirm -> npm run cli -- render --id <slug> [--format vertical|landscape|square]
-```
+
+| Stage | Command / File | Outcome |
+|---|---|---|
+| 1. Prepare & Align | `npm run new` / `npm run prepare:story` | Transcodes local audio or fetches safe Quran.com audio + word timings into `data.json` |
+| 2. Direct & Style | `src/stories/<slug>/direction.ts` | Configures beats, 8 visual styles, 5 puppet styles, 8 wardrobes, and 3 formats |
+| 3. Validate & Stills | `npm run lint && npm run validate -- --strict-craft && npm run stills -- --id <slug> --beats` | Verifies craft rules and renders mid-beat PNGs for inspection |
+| 4. Confirm & Render | `npm run cli -- render --id <slug> [--format vertical\|landscape\|square]` | Exports H.264 `yuv420p` MP4 after explicit still approval |
 
 ---
 
@@ -78,7 +78,7 @@ npm run stills -- --id luqman-wisdom --beats --format square --style andalusian-
 - **Unified Audio-Word-Tafsir Sync**: Audio playback, live word highlighting, whole-verse Uthmani scripture, and Arabic Tafsir Al-Muyassar bubbles derive from a single millisecond segment timeline.
 - **8 Visual Styles + 5 Puppet Styles + 8 Era Wardrobes**: Mix and match visual aesthetics, character illustration styles, and era wardrobes per story or via CLI overrides.
 - **Engine-Baked Atmosphere & Scene Building Kit (`src/scenes/kit/`)**: 9 `pal.*`-tokenized scenic primitives plus automatic biome-aware `AtmosphereBackdrop` and `AtmosphereForeground` framing across 8 biomes (`desert`, `oasis`, `court`, `night-city`, `cave`, `sea`, `cosmic`, `mountain`).
-- **2.5D Multi-Plane Parallax Stage**: 80+ reusable SVG sets, 85+ era-authentic props, articulated puppet poses, camera keyframing (`pushIn`, `pullOut`, `panLeft`, `panRight`, `static`), and motivated transitions (`noorIris`, `solarFlare`, `sandWipe`, `inkWash`, `cloudPart`, `whipPan`, `parallaxDive`).
+- **2.5D Multi-Plane Parallax Stage**: 80 reusable SVG sets and 87 era-authentic props (167 indexed assets), articulated puppet poses, camera keyframing (`pushIn`, `pullOut`, `panLeft`, `panRight`, `static`), and motivated transitions (`noorIris`, `solarFlare`, `sandWipe`, `inkWash`, `cloudPart`, `whipPan`, `parallaxDive`).
 - **Scene Craft & Richness Linter**: `npm run validate -- --strict-craft` checks `reels-safe` layout, actor depth variety, inactive visibility, unique SVG gradient IDs, and deterministic rendering (`mulberry32`).
 - **AI-Agent Native**: Canonical [AGENTS.md](AGENTS.md), portable rules for Claude Code, Cursor, Antigravity, Codex, and GitHub Copilot, plus an 8-tool stdio MCP server (`mcp/engine/server.mjs`).
 
@@ -223,6 +223,12 @@ This repository ships portable instructions for AI coding tools:
 - **Tool Entrypoints**: [CLAUDE.md](CLAUDE.md) (Claude Code), [.cursor/rules/islamic-motion.mdc](.cursor/rules/islamic-motion.mdc) (Cursor), [.github/copilot-instructions.md](.github/copilot-instructions.md) (GitHub Copilot), and [.agents/skills/islamic-video-pipeline/SKILL.md](.agents/skills/islamic-video-pipeline/SKILL.md) (Antigravity / Codex).
 - **Core MCP Server**: Register `node mcp/engine/server.mjs` in your MCP client (see [mcp/engine/README.md](mcp/engine/README.md)) to expose `list_styles`, `list_assets`, `scaffold_asset`, `compare_styles`, `prepare_story`, `validate_story`, `render_stills`, and `render_video`.
 
+### Example Agent Prompt
+
+```text
+Create a vertical 9:16 video for Surah Al-Asr (103:1-3) using copyright-safe Al-Husary audio in the andalusian-mosaic visual style with miniature-folio puppets. Ground every beat in Tafsir Al-Muyassar, run lint and strict-craft validation, render mid-beat verification stills, and pause for my approval before rendering the final MP4.
+```
+
 ---
 
 ## Optional Social Publishing (`extras/social/`)
@@ -235,12 +241,31 @@ The core engine requires no API keys or social accounts. Optional helpers for so
 
 All 4 curated showcase stories use on-demand copyright-safe Al-Husary audio (`npm run fetch:demo-audio`):
 
-| Story ID | Slug | Surah & Verses | Default Style |
-|---|---|---|---|
-| `GhafirBelieverWarning` | `ghafir-believer-warning` | Ghafir 40:30-33 | `cinematic-dusk` |
-| `ImranReflection` | `imran-reflection` | Aal-Imran 3:191 | `celestial-nocturne` |
-| `KahfKhidrShip` | `kahf-khidr-ship` | Al-Kahf 18:79-81 | `illuminated-manuscript` |
-| `LuqmanWisdom` | `luqman-wisdom` | Luqman 31:17-19 | `desert-fresco` |
+| Story ID | Slug | Surah & Verses | Default Style | Theme / Setting |
+|---|---|---|---|---|
+| `GhafirBelieverWarning` | `ghafir-believer-warning` | Ghafir 40:30-33 | `cinematic-dusk` | Believer of Pharaoh's court warning his people |
+| `ImranReflection` | `imran-reflection` | Aal-Imran 3:191 | `celestial-nocturne` | Contemplation of creation from dawn canyon to starlit sky |
+| `KahfKhidrShip` | `kahf-khidr-ship` | Al-Kahf 18:79-81 | `illuminated-manuscript` | Al-Khidr and the ship of the poor fishermen |
+| `LuqmanWisdom` | `luqman-wisdom` | Luqman 31:17-19 | `desert-fresco` | Luqman's counsel to his son |
+
+```bash
+npm run fetch:demo-audio && npm run compare -- --id luqman-wisdom --frame 60
+```
+
+---
+
+## Documentation
+
+| Guide | Focus |
+|---|---|
+| [docs/styles.md](docs/styles.md) | 8 visual styles, 5 puppet styles, 8 wardrobes, and multi-format layouts |
+| [docs/theology-and-tafsir.md](docs/theology-and-tafsir.md) | Prophetic reverence, Tafsir Al-Muyassar rules, and era authenticity |
+| [docs/visual-craft.md](docs/visual-craft.md) | 2.5D parallax staging, auto-atmosphere biomes, and still QA standards |
+| [docs/architecture.md](docs/architecture.md) | Engine pipeline, beat compiler, and adding custom stories |
+| [docs/publishing.md](docs/publishing.md) | Optional social re-encoding, draft upload, and growth analytics (`extras/social/`) |
+| [AGENTS.md](AGENTS.md) | Canonical instructions for AI coding agents |
+| [ROADMAP.md](ROADMAP.md) | Modular tracks and Good First PR ideas |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Step-by-step PR recipes and review checklist |
 
 ---
 
