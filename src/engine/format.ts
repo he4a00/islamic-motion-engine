@@ -137,19 +137,19 @@ const BIOME_RULES: ReadonlyArray<{ biome: BiomeKind; pattern: RegExp }> = [
   },
   {
     biome: "sea",
-    pattern: /(sea|ocean|deluge|whale|ship|shore|flood|ark|fleet)/i,
+    pattern: /(sea|ocean|deluge|whale|ship|shore|flood|ark|fleet|nile)/i,
   },
   {
     biome: "oasis",
-    pattern: /(garden|oasis|palm|luqman|good-tree|ibrahim-tree|date-harvest|olive-tree)/i,
+    pattern: /(garden|oasis|palm|luqman|good-tree|ibrahim-tree|date-harvest|olive|jannah)/i,
   },
   {
     biome: "court",
-    pattern: /(court|palace|throne|sheba|pharaoh|babylon|solomon|banquet|sun-temple|moon-temple|council-plaza|temple|marble)/i,
+    pattern: /(court|palace|throne|sheba|pharaoh|babylon|solomon|banquet|sun-temple|moon-temple|council-plaza|temple|marble|souq|bazaar|madinah-courtyard)/i,
   },
   {
     biome: "cosmic",
-    pattern: /(cosmic|celestial|sky|stars|imran|barzakh|qiyamah|hereafter|galaxy|heavens|orbit|eclipse|hellfire|jahannam|sirat|abasa|naziat|shams|unseen|malakut|void|resurrection|judgment|reckoning|angels|soul|revelation|descent|horizon|dukhan)/i,
+    pattern: /(cosmic|celestial|sky|stars|imran|barzakh|qiyamah|hereafter|galaxy|heavens|orbit|eclipse|hellfire|jahannam|sirat|abasa|naziat|shams|unseen|malakut|void|resurrection|judgment|reckoning|angels|soul|revelation|descent|horizon|dukhan|mizan)/i,
   },
   {
     biome: "night-city",

@@ -225,6 +225,14 @@ import {
   LuqmanWisdomGardenSet,
   LuqmanWisdomDuskSet,
 } from "./luqman-wisdom-set";
+import { JannahRiversSet } from "./jannah-rivers";
+import { CaveHiraDawnSet } from "./cave-hira-dawn";
+import { AncientSouqBazaarSet } from "./ancient-souq-bazaar";
+import { MadinahCourtyardSet } from "./madinah-courtyard";
+import { NileReedsDawnSet } from "./nile-reeds-dawn";
+import { OliveGroveHillsideSet } from "./olive-grove-hillside";
+import { MountainCaravanPassSet } from "./mountain-caravan-pass";
+import { MizanScalesCosmosSet } from "./mizan-scales-cosmos";
 
 export const SCENE_SETS: Record<string, FC<SceneSetProps>> = {
   garden: GardenSet,
@@ -448,6 +456,14 @@ export const SCENE_SETS: Record<string, FC<SceneSetProps>> = {
   "luqman-wisdom-marble": LuqmanWisdomMarbleSet,
   "luqman-wisdom-garden": LuqmanWisdomGardenSet,
   "luqman-wisdom-dusk": LuqmanWisdomDuskSet,
+  "jannah-rivers": JannahRiversSet,
+  "cave-hira-dawn": CaveHiraDawnSet,
+  "ancient-souq-bazaar": AncientSouqBazaarSet,
+  "madinah-courtyard": MadinahCourtyardSet,
+  "nile-reeds-dawn": NileReedsDawnSet,
+  "olive-grove-hillside": OliveGroveHillsideSet,
+  "mountain-caravan-pass": MountainCaravanPassSet,
+  "mizan-scales-cosmos": MizanScalesCosmosSet,
 };
 
 export const sceneSetFor = (id: string): FC<SceneSetProps> =>

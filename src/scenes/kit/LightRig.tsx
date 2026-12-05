@@ -89,6 +89,14 @@ const SCENE_LIGHT_HINTS: Record<string, LightConfig> = {
   "kahf-fear-shadow": { dir: "top", elevation: 44, warmth: 0.2, intensity: 0.72 },
   "kahf-mercy-replaced": { dir: "top", elevation: 52, warmth: 0.82, intensity: 0.9 },
   "cosmic-sunrise": { dir: "right", elevation: 28, warmth: 0.82, intensity: 0.86 },
+  "jannah-rivers": { dir: "right", elevation: 48, warmth: 0.82, intensity: 0.86 },
+  "cave-hira-dawn": { dir: "left", elevation: 24, warmth: 0.76, intensity: 0.82 },
+  "ancient-souq-bazaar": { dir: "right", elevation: 52, warmth: 0.78, intensity: 0.85 },
+  "madinah-courtyard": { dir: "right", elevation: 50, warmth: 0.8, intensity: 0.84 },
+  "nile-reeds-dawn": { dir: "right", elevation: 26, warmth: 0.78, intensity: 0.82 },
+  "olive-grove-hillside": { dir: "right", elevation: 44, warmth: 0.76, intensity: 0.84 },
+  "mountain-caravan-pass": { dir: "left", elevation: 34, warmth: 0.68, intensity: 0.8 },
+  "mizan-scales-cosmos": { dir: "top", elevation: 56, warmth: 0.44, intensity: 0.86 },
 };
 
 /**
