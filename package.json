@@ -60,6 +60,7 @@
     "compare": "node scripts/cli.mjs compare",
     "cli": "node scripts/cli.mjs",
     "fetch:demo-audio": "node scripts/fetch-demo-audio.mjs",
+    "generate:ambience": "node scripts/generate-ambience.mjs",
     "prepare:story": "node scripts/prepare-story.mjs",
     "ingest:audio": "node scripts/ingest-audio.mjs",
     "validate": "node scripts/validate-stories.mjs",

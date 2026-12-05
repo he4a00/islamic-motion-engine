@@ -13,6 +13,8 @@ import {
   type MotionLevel,
   type NumericWorldKey,
   type PropCue,
+  type SplitScreenConfig,
+  type SpotlightConfig,
   type StoryDirection,
   type TransitionDef,
   type WeatherConfig,
@@ -23,6 +25,8 @@ import { msToFrames } from "./timeline";
 
 export type {
   ActorState,
+  AmbienceConfig,
+  AmbienceKind,
   BubbleTone,
   BubbleWord,
   CameraDef,
@@ -31,7 +35,11 @@ export type {
   LightDir,
   MotionLevel,
   NumericWorldKey,
+  ReflectionCardConfig,
+  SplitScreenConfig,
+  SpotlightConfig,
   StoryDirection,
+  TextDisplayConfig,
   WeatherConfig,
   WeatherKind,
   WorldState,
@@ -54,6 +62,8 @@ export type Beat = {
   weather?: WeatherConfig;
   framing?: FramingKind;
   fgBlur?: number;
+  splitScreen?: SplitScreenConfig;
+  spotlight?: SpotlightConfig;
   sceneTransition?: TransitionDef;
   world: WorldState;
   cam: CameraDef;
@@ -267,6 +277,8 @@ export const buildBeats = (
       weather: def.weather ?? direction.weather,
       framing: def.framing ?? direction.framing,
       fgBlur: def.fgBlur ?? direction.fgBlur,
+      splitScreen: def.splitScreen ?? direction.splitScreen,
+      spotlight: def.spotlight ?? direction.spotlight,
       sceneTransition: def.transition,
       world,
       props: def.props ?? direction.props,

@@ -7,6 +7,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { AMBIENCE_FILES, computeAmbienceVolume } from "./engine/ambience";
 import { beatIndexAt, buildBeats } from "./engine/beats";
 import type { VideoData } from "./engine/data";
 import { useQuranFonts } from "./engine/fonts";
@@ -127,6 +128,31 @@ const StoryContent: React.FC<{
         src={staticFile(data.audio.file)}
         startFrom={msToFrames(data.audio.chapterStartMs, fps)}
       />
+      {direction.ambience &&
+        direction.ambience.kind !== "none" &&
+        (() => {
+          const ambSrc =
+            direction.ambience.file ?? AMBIENCE_FILES[direction.ambience.kind];
+          if (!ambSrc) return null;
+          const baseVol = direction.ambience.volume ?? 0.16;
+          const duckVol = direction.ambience.duckVolume ?? 0.05;
+          return (
+            <Audio
+              src={staticFile(ambSrc)}
+              loop
+              volume={(f) =>
+                computeAmbienceVolume(
+                  f,
+                  fps,
+                  durationInFrames,
+                  words,
+                  baseVol,
+                  duckVol,
+                )
+              }
+            />
+          );
+        })()}
     </AbsoluteFill>
   );
 };

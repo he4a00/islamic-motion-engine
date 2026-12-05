@@ -47,6 +47,51 @@ export type FramingKind =
   | "dream"
   | "manuscript-border";
 
+export type AmbienceKind =
+  | "none"
+  | "desert-wind"
+  | "ocean-waves"
+  | "gentle-rain"
+  | "night-crickets"
+  | "courtyard-birds"
+  | "campfire-crackle";
+
+export type AmbienceConfig = {
+  kind: AmbienceKind;
+  volume?: number;
+  duckVolume?: number;
+  file?: string;
+};
+
+export type SplitScreenConfig = {
+  leftScene: string;
+  rightScene: string;
+  leftMood?: Mood;
+  rightMood?: Mood;
+  splitRatio?: number;
+  dividerColor?: string;
+};
+
+export type SpotlightConfig = {
+  x?: number;
+  y?: number;
+  radius?: number;
+  strength?: number;
+};
+
+export type TextDisplayConfig = {
+  arabicOnly?: boolean;
+  showSurahRibbon?: boolean;
+  showProgressBar?: boolean;
+  tajweed?: boolean;
+};
+
+export type ReflectionCardConfig = {
+  title: string;
+  subtitle?: string;
+  durationSec?: number;
+};
+
 export type LightDir =
   | "left"
   | "right"
@@ -304,6 +349,8 @@ export type BeatDirection = {
   weather?: WeatherConfig;
   framing?: FramingKind;
   fgBlur?: number;
+  splitScreen?: SplitScreenConfig;
+  spotlight?: SpotlightConfig;
   transition?: TransitionDef;
   world?: Partial<WorldState>;
   cam?: CameraDef;
@@ -335,6 +382,12 @@ export type StoryDirection = {
   weather?: WeatherConfig;
   framing?: FramingKind;
   fgBlur?: number;
+  ambience?: AmbienceConfig;
+  splitScreen?: SplitScreenConfig;
+  spotlight?: SpotlightConfig;
+  textDisplay?: TextDisplayConfig;
+  introCard?: ReflectionCardConfig;
+  outroCard?: ReflectionCardConfig;
   layout?: "classic" | "reels-safe";
   palette?: Partial<Palette>;
   props?: PropCue[];
