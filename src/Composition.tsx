@@ -16,7 +16,7 @@ import {
   isValidVideoFormat,
   type VideoFormat,
 } from "./engine/format";
-import type { StoryDirection } from "./engine/story";
+import type { LightConfig, StoryDirection } from "./engine/story";
 import {
   VisualStyleProvider,
   resolvePuppetStyleId,
@@ -37,6 +37,7 @@ export type StoryProps = {
   styleOverride?: StyleId;
   puppetStyleOverride?: PuppetStyleId;
   formatOverride?: VideoFormat;
+  lightOverride?: LightConfig;
 };
 
 export const storyDuration = (data: VideoData): number =>
@@ -49,7 +50,8 @@ const StoryContent: React.FC<{
   data: VideoData;
   direction: StoryDirection;
   format: VideoFormat;
-}> = ({ data, direction, format }) => {
+  lightOverride?: LightConfig;
+}> = ({ data, direction, format, lightOverride }) => {
   useQuranFonts();
   const style = useVisualStyle();
   const frame = useCurrentFrame();
@@ -110,6 +112,7 @@ const StoryContent: React.FC<{
         cardPalette={textPalette}
         format={format}
         metrics={metrics}
+        lightOverride={lightOverride}
       />
       <TextOverlay
         words={words}
@@ -134,6 +137,7 @@ export const Story: React.FC<StoryProps> = ({
   styleOverride,
   puppetStyleOverride,
   formatOverride,
+  lightOverride,
 }) => {
   const activeStyleId = resolveStyleId(styleOverride, direction.style);
   const activePuppetStyleId = resolvePuppetStyleId(
@@ -152,7 +156,12 @@ export const Story: React.FC<StoryProps> = ({
       styleId={activeStyleId}
       puppetStyleOverride={activePuppetStyleId}
     >
-      <StoryContent data={data} direction={direction} format={activeFormat} />
+      <StoryContent
+        data={data}
+        direction={direction}
+        format={activeFormat}
+        lightOverride={lightOverride}
+      />
     </VisualStyleProvider>
   );
 };

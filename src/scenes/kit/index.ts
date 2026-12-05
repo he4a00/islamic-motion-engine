@@ -5,6 +5,18 @@ export {
 } from "./AtmosphereRig";
 
 export {
+  LightRigProvider,
+  STYLE_DEFAULT_LIGHTS,
+  blendResolvedLight,
+  computeShadowGeometry,
+  inferSceneLight,
+  resolveLight,
+  useLight,
+  type ResolvedLight,
+  type ShadowGeometry,
+} from "./LightRig";
+
+export {
   ArchitecturalWall,
   CloudBank,
   LanternGlow,

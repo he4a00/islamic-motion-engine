@@ -4,6 +4,22 @@ import type { WardrobePreset } from "../scenes/puppets/wardrobes";
 import type { BiomeKind, VideoFormat } from "./format";
 import type { PuppetStyleId, StyleId } from "./styles/types";
 
+export type LightDir =
+  | "left"
+  | "right"
+  | "front"
+  | "back"
+  | "top"
+  | "bottom-left"
+  | "bottom-right";
+
+export type LightConfig = {
+  dir?: LightDir;
+  elevation?: number;
+  warmth?: number;
+  intensity?: number;
+};
+
 export type SceneKind =
   | "garden"
   | "desert"
@@ -235,6 +251,7 @@ export type BeatDirection = {
   biome?: BiomeKind;
   autoAtmosphere?: boolean;
   backdrop?: "outdoor" | "indoor";
+  light?: LightConfig;
   transition?: TransitionDef;
   world?: Partial<WorldState>;
   cam?: CameraDef;
@@ -261,6 +278,7 @@ export type StoryDirection = {
   biome?: BiomeKind;
   autoAtmosphere?: boolean;
   backdrop?: "outdoor" | "indoor";
+  light?: LightConfig;
   layout?: "classic" | "reels-safe";
   palette?: Partial<Palette>;
   props?: PropCue[];

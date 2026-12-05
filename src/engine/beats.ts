@@ -8,6 +8,7 @@ import {
   type BubbleTone,
   type BubbleWord,
   type CameraDef,
+  type LightConfig,
   type NumericWorldKey,
   type PropCue,
   type StoryDirection,
@@ -22,6 +23,8 @@ export type {
   BubbleTone,
   BubbleWord,
   CameraDef,
+  LightConfig,
+  LightDir,
   NumericWorldKey,
   StoryDirection,
   WorldState,
@@ -39,6 +42,7 @@ export type Beat = {
   biome?: BiomeKind;
   autoAtmosphere?: boolean;
   backdrop: "outdoor" | "indoor";
+  light?: LightConfig;
   sceneTransition?: TransitionDef;
   world: WorldState;
   cam: CameraDef;
@@ -246,6 +250,7 @@ export const buildBeats = (
       biome: def.biome ?? direction.biome,
       autoAtmosphere: def.autoAtmosphere ?? direction.autoAtmosphere,
       backdrop: def.backdrop ?? direction.backdrop ?? "outdoor",
+      light: def.light,
       sceneTransition: def.transition,
       world,
       props: def.props ?? direction.props,

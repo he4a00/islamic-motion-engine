@@ -15,7 +15,7 @@ import {
   type FormatMetrics,
   type VideoFormat,
 } from "../engine/format";
-import type { StoryDirection } from "../engine/story";
+import type { LightConfig, StoryDirection } from "../engine/story";
 import { useVisualStyle } from "../engine/styles";
 import { clamp01, HORIZON } from "../engine/theme";
 import {
@@ -31,7 +31,13 @@ import {
   SunRays,
   WindStreaks,
 } from "./effects";
-import { AtmosphereBackdrop, AtmosphereForeground } from "./kit";
+import {
+  AtmosphereBackdrop,
+  AtmosphereForeground,
+  LightRigProvider,
+  blendResolvedLight,
+  resolveLight,
+} from "./kit";
 import { River, Sun } from "./motifs";
 import { sceneSetFor } from "./sets";
 import { PROP_COMPONENTS } from "./props";
@@ -347,6 +353,7 @@ type Props = {
   cardPalette?: Palette;
   format?: VideoFormat;
   metrics?: FormatMetrics;
+  lightOverride?: LightConfig;
 };
 
 export const Stage: React.FC<Props> = ({
@@ -356,6 +363,7 @@ export const Stage: React.FC<Props> = ({
   cardPalette,
   format,
   metrics,
+  lightOverride,
 }) => {
   const style = useVisualStyle();
   const frame = useCurrentFrame();
@@ -403,6 +411,30 @@ export const Stage: React.FC<Props> = ({
     ),
     ...direction.palette,
   } as Palette;
+
+  const prevLight = resolveLight({
+    override: lightOverride,
+    beatLight: prev.light,
+    directionLight: direction.light,
+    scene: prev.scene,
+    backdrop: prev.backdrop,
+    mood: prev.world.mood,
+    world: prev.world,
+    style,
+    pal: style.palettes[prev.world.mood] ?? style.palettes.dawn,
+  });
+  const curLight = resolveLight({
+    override: lightOverride,
+    beatLight: beat.light,
+    directionLight: direction.light,
+    scene: beat.scene,
+    backdrop: beat.backdrop,
+    mood: beat.world.mood,
+    world: beat.world,
+    style,
+    pal: style.palettes[beat.world.mood] ?? style.palettes.dawn,
+  });
+  const resolvedLight = blendResolvedLight(prevLight, curLight, eased);
 
   const now = (ms - data.audio.chapterStartMs) / 1000;
   const beatDuration = Math.max(1, beat.endMs - beat.startMs);
@@ -773,6 +805,7 @@ export const Stage: React.FC<Props> = ({
 
   return (
     <div style={isVertical ? { position: "absolute", inset: 0, ...stageContainerStyle } : stageContainerStyle}>
+      <LightRigProvider value={resolvedLight}>
       <svg
         viewBox={svgViewBox}
         preserveAspectRatio={svgPreserveAspectRatio}
@@ -995,27 +1028,6 @@ export const Stage: React.FC<Props> = ({
                 (pal as unknown as Record<string, string>)[token] ?? token;
               return (
                 <React.Fragment key={actor.id}>
-                  {!state.floating && state.visible > 0.05 && (
-                    <g opacity={state.visible}>
-                      <ellipse
-                        cx={posX - 18 * state.scale}
-                        cy={posY + 4 * state.scale}
-                        rx={46 * state.scale}
-                        ry={8 * state.scale}
-                        fill="#090605"
-                        opacity={0.16}
-                        transform={`rotate(-6 ${posX} ${posY})`}
-                      />
-                      <ellipse
-                        cx={posX}
-                        cy={posY + 2 * state.scale}
-                        rx={34 * state.scale}
-                        ry={9 * state.scale}
-                        fill="#0c0806"
-                        opacity={0.28}
-                      />
-                    </g>
-                  )}
                   <Puppet
                   pal={pal}
                   x={posX}
@@ -1244,6 +1256,7 @@ export const Stage: React.FC<Props> = ({
           opacity={world.glow}
         />
       </svg>
+      </LightRigProvider>
 
       {style.stageGrade.tintOverlay && (
         <div
