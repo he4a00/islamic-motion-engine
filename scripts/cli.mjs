@@ -85,6 +85,7 @@ if (cmd === "doctor") {
   );
 
   const requiredFonts = [
+    "KFGQPC-Uthmanic-Script-HAFS.ttf",
     "Amiri-Regular.ttf",
     "Amiri-Bold.ttf",
     "AmiriQuran-Regular.ttf",
@@ -94,7 +95,7 @@ if (cmd === "doctor") {
     (f) => !fs.existsSync(path.join("public/fonts", f)),
   );
   console.log(
-    `  Arabic Fonts: ${missingFonts.length === 0 ? "OK (4/4 fonts present)" : `MISSING (${missingFonts.join(", ")})`}`,
+    `  Arabic Fonts: ${missingFonts.length === 0 ? `OK (${requiredFonts.length}/${requiredFonts.length} fonts present)` : `MISSING (${missingFonts.join(", ")})`}`,
   );
 
   const stories = fs

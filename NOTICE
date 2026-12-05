@@ -10,17 +10,26 @@ governed by its respective license terms:
      licensing is required for larger organizations.
    - Full license terms: https://www.remotion.dev/docs/license
 
-2. Amiri & Amiri Quran Fonts (public/fonts/Amiri-*.ttf, AmiriQuran-Regular.ttf)
+2. KFGQPC Uthmanic Script HAFS Font (public/fonts/KFGQPC-Uthmanic-Script-HAFS.ttf)
+   - Copyright (c) 2010 King Fahd Glorious Quran Printing Complex (KFGQPC),
+     Al-Madinah Al-Munawwarah, Kingdom of Saudi Arabia (Version 0.18,
+     ISBN 978-603-8010-15-0, Accession No. 1430/7278).
+   - Licensed under the KFGQPC Electronic End-User License Agreement (free of
+     cost to use, copy, and distribute unmodified; may not be sold, modified,
+     altered, or reverse-engineered).
+   - Full text: public/fonts/LICENSE-KFGQPC-HAFS.txt
+
+3. Amiri & Amiri Quran Fonts (public/fonts/Amiri-*.ttf, AmiriQuran-Regular.ttf)
    - Copyright (c) The Amiri Project Authors
    - Licensed under the SIL Open Font License, Version 1.1.
    - Full text: public/fonts/OFL-Amiri.txt
 
-3. Cairo Font (public/fonts/Cairo-Variable.ttf)
+4. Cairo Font (public/fonts/Cairo-Variable.ttf)
    - Copyright (c) The Cairo Project Authors
    - Licensed under the SIL Open Font License, Version 1.1.
    - Full text: public/fonts/OFL-Cairo.txt
 
-4. Quranic Text, Word Timings & Tafsir Al-Muyassar
+5. Quranic Text, Word Timings & Tafsir Al-Muyassar
    - Fetched on demand via the Quran.com API v4 / QuranCDN.
    - Users are responsible for complying with the license and copyright
      terms of any recitation audio they download or supply locally.

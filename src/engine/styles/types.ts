@@ -63,6 +63,7 @@ export interface StyleTokens {
   cardSyncsWithMood: boolean;
   cardBaseMood: Mood;
   fonts: {
+    scriptureFont: string;
     quran: string;
     arabicBody: string;
     ui: string;

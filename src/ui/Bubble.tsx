@@ -312,9 +312,9 @@ export const Bubble: React.FC<Props> = ({
               justifyContent: "center",
               gap: 12,
               marginBottom: 8,
-              fontFamily: style.fonts.quran,
+              fontFamily: style.fonts.scriptureFont,
               fontSize: 22,
-              fontWeight: "bold",
+              fontWeight: 400,
               color: banner.headerColor,
               letterSpacing: 2,
             }}
@@ -327,9 +327,9 @@ export const Bubble: React.FC<Props> = ({
           <div
             style={{
               position: "relative",
-              fontFamily: style.fonts.quran,
+              fontFamily: style.fonts.scriptureFont,
               fontSize: compact ? 30 : 36,
-              fontWeight: 700,
+              fontWeight: 400,
               lineHeight: compact ? 1.65 : 1.85,
               color: banner.textColor,
               direction: "rtl",
@@ -484,9 +484,10 @@ export const Bubble: React.FC<Props> = ({
         <div
           style={{
             position: "relative",
-            fontFamily: style.fonts.quran,
+            fontFamily: style.fonts.ui,
             fontSize: compact ? Math.round(shape.fontSize * 0.88) : shape.fontSize,
-            lineHeight: compact ? 1.65 : 1.8,
+            fontWeight: 600,
+            lineHeight: compact ? 1.6 : 1.72,
             color: textColor,
             direction: "rtl",
             textAlign: "center",

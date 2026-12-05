@@ -13,6 +13,7 @@ const mapMoods = (
 });
 
 const DEFAULT_FONTS: StyleTokens["fonts"] = {
+  scriptureFont: "'KFGQPC Uthmanic Script HAFS', 'Amiri Quran', serif",
   quran: "'Amiri Quran', serif",
   arabicBody: "'Amiri', serif",
   ui: "'Cairo', sans-serif",

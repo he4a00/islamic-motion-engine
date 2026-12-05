@@ -9,6 +9,11 @@ import {
 type FontSpec = { family: string; file: string; weight: string };
 
 const FONTS: FontSpec[] = [
+  {
+    family: "KFGQPC Uthmanic Script HAFS",
+    file: "KFGQPC-Uthmanic-Script-HAFS.ttf",
+    weight: "400",
+  },
   { family: "Amiri Quran", file: "AmiriQuran-Regular.ttf", weight: "400" },
   { family: "Amiri", file: "Amiri-Regular.ttf", weight: "400" },
   { family: "Amiri", file: "Amiri-Bold.ttf", weight: "700" },
