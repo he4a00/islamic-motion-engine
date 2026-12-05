@@ -123,6 +123,9 @@ const StoryContent: React.FC<{
         layout={direction.layout}
         format={format}
         metrics={metrics}
+        textDisplay={direction.textDisplay}
+        introCard={direction.introCard}
+        outroCard={direction.outroCard}
       />
       <Audio
         src={staticFile(data.audio.file)}

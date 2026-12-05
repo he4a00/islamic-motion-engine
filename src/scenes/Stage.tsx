@@ -611,11 +611,20 @@ export const Stage: React.FC<Props> = ({
       (isTraveling && f > 0.03 && f < 0.96)
         ? 1
         : 0;
+    const beforeFlip = before.flip ? -1 : 1;
+    const curFlip = current.flip ? -1 : 1;
+    let turnScaleX: number | undefined;
+    if (beforeFlip !== curFlip) {
+      const turnEase = Easing.inOut(Easing.cubic)(clamp01(framesSinceBeatStart / 10));
+      const rawTurn = mix(beforeFlip, curFlip, turnEase);
+      turnScaleX = Math.abs(rawTurn) < 0.08 ? (rawTurn >= 0 ? 0.08 : -0.08) : rawTurn;
+    }
     return {
       x: mix(before.x, current.x, f),
       y: mix(before.y ?? BASE, current.y ?? BASE, f),
       scale: mix(before.scale, current.scale, f),
       visible: mix(before.visible, current.visible, eased),
+      turnScaleX,
       pose: current.pose,
       prevPose: before.pose,
       talking: current.talking,
@@ -915,6 +924,33 @@ export const Stage: React.FC<Props> = ({
               <feGaussianBlur stdDeviation={fgBlur.toFixed(2)} />
             </filter>
           )}
+          {beat.splitScreen &&
+            (() => {
+              const splitX = clamp01(beat.splitScreen.splitRatio ?? 0.5) * 1080;
+              return (
+                <>
+                  <clipPath id={`split-left-${uid}`}>
+                    <rect x="-160" y="-220" width={splitX + 160} height="1600" />
+                  </clipPath>
+                  <clipPath id={`split-right-${uid}`}>
+                    <rect x={splitX} y="-220" width={1240 - splitX} height="1600" />
+                  </clipPath>
+                </>
+              );
+            })()}
+          {beat.spotlight && (
+            <radialGradient
+              id={`spotlight-${uid}`}
+              gradientUnits="userSpaceOnUse"
+              cx={beat.spotlight.x ?? 540}
+              cy={beat.spotlight.y ?? 720}
+              r={Math.max(120, (beat.spotlight.radius ?? 260) * 1.9)}
+            >
+              <stop offset="0%" stopColor={pal.ink} stopOpacity={0} />
+              <stop offset="52%" stopColor={pal.ink} stopOpacity={0} />
+              <stop offset="100%" stopColor={pal.ink} stopOpacity={beat.spotlight.strength ?? 0.45} />
+            </radialGradient>
+          )}
           {isTransitioning && activeTransition?.kind === "noorIris" && (
             <clipPath id={`trans-clip-${uid}`}>
               <circle cx="540" cy="500" r={Math.max(1, transProg * 1400)} />
@@ -1013,7 +1049,37 @@ export const Stage: React.FC<Props> = ({
         )}
         {renderPropList(bgProps.filter((p) => p.depth !== undefined))}
 
-        {!isTransitioning && renderSceneContent(SceneSet, "bg")}
+        {beat.splitScreen
+          ? (() => {
+              const splitX = clamp01(beat.splitScreen.splitRatio ?? 0.5) * 1080;
+              const LeftSet = sceneSetFor(beat.splitScreen.leftScene);
+              const RightSet = sceneSetFor(beat.splitScreen.rightScene);
+              const leftPal = beat.splitScreen.leftMood
+                ? style.palettes[beat.splitScreen.leftMood]
+                : pal;
+              const rightPal = beat.splitScreen.rightMood
+                ? style.palettes[beat.splitScreen.rightMood]
+                : pal;
+              return (
+                <g id="split-screen-layer">
+                  <g clipPath={`url(#split-left-${uid})`}>
+                    <LeftSet pal={leftPal} world={world} now={now} uid={`${uid}-sl`} base={BASE} horizon={HORIZON} layer={layer} pass="bg" />
+                  </g>
+                  <g clipPath={`url(#split-right-${uid})`}>
+                    <RightSet pal={rightPal} world={world} now={now} uid={`${uid}-sr`} base={BASE} horizon={HORIZON} layer={layer} pass="bg" />
+                  </g>
+                  <line
+                    x1={splitX}
+                    y1={0}
+                    x2={splitX}
+                    y2={BASE + 220}
+                    stroke={beat.splitScreen.dividerColor ?? style.chrome.cardBorderColor(pal)}
+                    strokeWidth={4}
+                  />
+                </g>
+              );
+            })()
+          : !isTransitioning && renderSceneContent(SceneSet, "bg")}
 
         {isTransitioning && (
           <g id="scene-transition-layer">
@@ -1158,6 +1224,7 @@ export const Stage: React.FC<Props> = ({
                   prevPose={state.prevPose}
                   blend={eased}
                   flip={beat.actors[actor.id]?.flip ?? false}
+                  turnScaleX={state.turnScaleX}
                   visible={state.visible}
                   t={now + index * 2}
                   walking={state.walk}
@@ -1377,6 +1444,16 @@ export const Stage: React.FC<Props> = ({
           fill={`url(#glow-${uid})`}
           opacity={world.glow}
         />
+        {beat.spotlight && (
+          <rect
+            x="-120"
+            y="-120"
+            width="1320"
+            height="1360"
+            fill={`url(#spotlight-${uid})`}
+            style={{ pointerEvents: "none" }}
+          />
+        )}
       </svg>
       </LightRigProvider>
 

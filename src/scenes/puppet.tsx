@@ -560,6 +560,7 @@ type Props = {
   prevPose: PuppetPose;
   blend: number;
   flip?: boolean;
+  turnScaleX?: number;
   visible?: number;
   t: number;
   walking?: number;
@@ -2389,6 +2390,7 @@ export const IblisPuppet: React.FC<{
   prevPose: PuppetPose;
   blend: number;
   flip?: boolean;
+  turnScaleX?: number;
   visible?: number;
   t: number;
   talking?: number;
@@ -3567,6 +3569,7 @@ export const JinnArtisanPuppet: React.FC<{
   prevPose: PuppetPose;
   blend: number;
   flip?: boolean;
+  turnScaleX?: number;
   visible?: number;
   t: number;
   talking?: number;
@@ -3856,6 +3859,7 @@ export const Puppet: React.FC<Props> = ({
   prevPose,
   blend,
   flip = false,
+  turnScaleX,
   visible = 1,
   t,
   walking = 0,
@@ -3974,6 +3978,13 @@ export const Puppet: React.FC<Props> = ({
     );
   }
 
+  // Effective horizontal scale supports smooth multi-frame turn interpolation
+  const flipTransform =
+    turnScaleX !== undefined
+      ? `scale(${turnScaleX.toFixed(3)} 1)`
+      : flip
+        ? "scale(-1 1)"
+        : undefined;
   const from = POSES[prevPose];
   const to = POSES[pose];
   const f = Math.max(0, Math.min(1, blend));
@@ -4451,7 +4462,7 @@ export const Puppet: React.FC<Props> = ({
 
       {prostrateProgress < 0.99 && faintProgress < 0.99 && sitPrayProgress < 0.99 && wings && (
         <g
-          transform={flip ? "scale(-1 1)" : undefined}
+          transform={flipTransform}
           opacity={(1 - prostrateProgress) * (1 - faintProgress) * (1 - sitPrayProgress)}
         >
           <AngelWings pal={pal} uid={uid} t={t} />
@@ -4459,7 +4470,7 @@ export const Puppet: React.FC<Props> = ({
       )}
 
       <g filter={`url(#puppet-cast-${uid})`}>
-      <g transform={flip ? "scale(-1 1)" : undefined}>
+      <g transform={flipTransform}>
 
       {faintProgress > 0.01 && (
         <g opacity={faintProgress}>

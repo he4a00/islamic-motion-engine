@@ -7,6 +7,8 @@ import {
   type FormatMetrics,
   type VideoFormat,
 } from "../engine/format";
+import type { ReflectionCardConfig, TextDisplayConfig } from "../engine/story";
+import { tokenizeTajweed, type TajweedRule } from "../engine/tajweed";
 import { useVisualStyle } from "../engine/styles";
 import { clamp01 } from "../engine/theme";
 import { wordAtFrame, type TimedWord } from "../engine/timeline";
@@ -33,6 +35,9 @@ type Props = {
   layout?: "classic" | "reels-safe";
   format?: VideoFormat;
   metrics?: FormatMetrics;
+  textDisplay?: TextDisplayConfig;
+  introCard?: ReflectionCardConfig;
+  outroCard?: ReflectionCardConfig;
 };
 
 export const TextOverlay: React.FC<Props> = ({
@@ -43,11 +48,14 @@ export const TextOverlay: React.FC<Props> = ({
   layout = "classic",
   format = DEFAULT_VIDEO_FORMAT,
   metrics,
+  textDisplay,
+  introCard,
+  outroCard,
 }) => {
   const style = useVisualStyle();
   const uid = useId().replace(/:/g, "");
   const pal = palette ?? paletteFor("dawn");
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const activeMetrics = metrics ?? getFormatMetrics(format, layout);
   const isSidePanel = activeMetrics.isSidePanel;
   const isSquare = activeMetrics.format === "square";
@@ -86,21 +94,28 @@ export const TextOverlay: React.FC<Props> = ({
 
   if (!verse) return null;
 
+  const arabicOnly = Boolean(textDisplay?.arabicOnly);
+  const showSurahRibbon = Boolean(textDisplay?.showSurahRibbon);
+  const showProgressBar = Boolean(textDisplay?.showProgressBar);
+  const enableTajweed = Boolean(textDisplay?.tajweed);
+
   const verseLen = (verse.text ?? "").length;
   const baseVerseSize = verseLen > 160 ? 32 : verseLen > 105 ? 36 : 40;
+  const boostedVerseSize = arabicOnly ? Math.min(44, Math.round(baseVerseSize * 1.1)) : baseVerseSize;
   const adaptiveVerseSize = isSquare
-    ? Math.round(baseVerseSize * 0.78)
+    ? Math.round(boostedVerseSize * 0.78)
     : isSidePanel
-      ? Math.round(baseVerseSize * 0.88)
-      : baseVerseSize;
+      ? Math.round(boostedVerseSize * 0.88)
+      : boostedVerseSize;
 
   const tafsirLen = (verse.tafsir ?? "").length;
   const baseTafsirSize = tafsirLen > 180 ? 28 : tafsirLen > 120 ? 31 : 34;
+  const boostedTafsirSize = arabicOnly ? Math.min(38, Math.round(baseTafsirSize * 1.1)) : baseTafsirSize;
   const adaptiveTafsirSize = isSquare
-    ? Math.round(baseTafsirSize * 0.74)
+    ? Math.round(boostedTafsirSize * 0.74)
     : isSidePanel
-      ? Math.round(baseTafsirSize * 0.86)
-      : baseTafsirSize;
+      ? Math.round(boostedTafsirSize * 0.86)
+      : boostedTafsirSize;
 
   const liveWordSize = isSquare ? 40 : isSidePanel ? 48 : 56;
   const englishSize = isSquare ? 18 : isSidePanel ? 21 : 25;
@@ -165,7 +180,31 @@ export const TextOverlay: React.FC<Props> = ({
   const accentColor = style.chrome.cardAccentColor(pal);
   const borderColor = style.chrome.cardBorderColor(pal);
   const isDarkCard =
-    style.id === "celestial-nocturne" || style.id === "cinematic-dusk";
+    style.id === "celestial-nocturne" ||
+    style.id === "cinematic-dusk" ||
+    style.id === "oceanic-ink" ||
+    style.id === "mamluk-brass";
+  const tajweedColors: Record<TajweedRule, string | undefined> = {
+    none: undefined,
+    madd: isDarkCard ? "#fcd34d" : "#b45309",
+    ghunnah: isDarkCard ? "#5eead4" : "#0f766e",
+    qalqalah: isDarkCard ? "#7dd3fc" : "#1d4ed8",
+  };
+  const progressPct = clamp01(frame / Math.max(1, durationInFrames - 1)) * 100;
+
+  const introFrames = Math.round((introCard?.durationSec ?? 2.2) * fps);
+  const outroFrames = Math.round((outroCard?.durationSec ?? 2.2) * fps);
+  const showIntro = Boolean(introCard && frame < introFrames);
+  const showOutro = Boolean(outroCard && frame >= Math.max(0, durationInFrames - outroFrames));
+  const introOpacity = showIntro
+    ? Math.min(clamp01(frame / 8), clamp01((introFrames - frame) / 10))
+    : 0;
+  const outroOpacity = showOutro
+    ? Math.min(
+        clamp01((frame - Math.max(0, durationInFrames - outroFrames)) / 10),
+        clamp01((durationInFrames - frame) / 8),
+      )
+    : 0;
 
   const contentBoxStyle: React.CSSProperties = isSidePanel
     ? {
@@ -607,7 +646,7 @@ export const TextOverlay: React.FC<Props> = ({
           >
             {active?.text ?? ""}
           </div>
-          {active?.translation && (
+          {!arabicOnly && active?.translation && (
             <div
               style={{
                 marginTop: 2,
@@ -646,6 +685,20 @@ export const TextOverlay: React.FC<Props> = ({
           >
             {verse.words.map((word) => {
               const isActive = active ? word.pos === active.pos : false;
+              if (enableTajweed && !isActive && data.kind === "quran") {
+                return (
+                  <span key={word.pos}>
+                    {tokenizeTajweed(word.text).map((span, sIdx) => (
+                      <span
+                        key={sIdx}
+                        style={{ color: tajweedColors[span.rule] }}
+                      >
+                        {span.text}
+                      </span>
+                    ))}{" "}
+                  </span>
+                );
+              }
               return (
                 <span
                   key={word.pos}
@@ -660,7 +713,7 @@ export const TextOverlay: React.FC<Props> = ({
             })}
           </div>
 
-          {verse.english && (
+          {!arabicOnly && verse.english && (
             <div
               style={{
                 marginTop: isSquare ? 8 : 16,
@@ -752,7 +805,7 @@ export const TextOverlay: React.FC<Props> = ({
               >
                 {verse.tafsir}
               </div>
-              {verse.tafsirEnglish && (
+              {!arabicOnly && verse.tafsirEnglish && (
                 <div
                   style={{
                     marginTop: isSquare ? 4 : 10,
@@ -784,6 +837,109 @@ export const TextOverlay: React.FC<Props> = ({
           </div>
         </div>
       </div>
+
+      {showSurahRibbon && (data.surahName || data.title) && (
+        <div
+          style={{
+            position: "absolute",
+            top: isSquare ? 18 : 34,
+            left: isSidePanel ? activeMetrics.stageWidth / 2 : activeMetrics.width / 2,
+            transform: "translateX(-50%)",
+            padding: "8px 24px",
+            borderRadius: 999,
+            background: cardBg,
+            border: `1.5px solid ${borderColor}`,
+            boxShadow: `0 4px 16px ${style.chrome.bubbleShadow}`,
+            fontFamily: style.fonts.ui,
+            fontSize: isSquare ? 18 : 22,
+            fontWeight: 700,
+            color: textColor,
+            pointerEvents: "none",
+          }}
+        >
+          {data.surahName ? `سورة ${data.surahName}` : data.title}
+        </div>
+      )}
+
+      {showProgressBar && (
+        <div
+          style={{
+            position: "absolute",
+            left: cardLeft,
+            top: paperTop,
+            width: cardWidth,
+            height: 3.5,
+            background: "rgba(128,128,128,0.18)",
+            pointerEvents: "none",
+          }}
+        >
+          <div
+            style={{
+              width: `${progressPct.toFixed(2)}%`,
+              height: "100%",
+              background: accentColor,
+            }}
+          />
+        </div>
+      )}
+
+      {showIntro && introCard && introOpacity > 0.02 && (
+        <div
+          style={{
+            position: "absolute",
+            left: isSidePanel ? activeMetrics.stageWidth / 2 : activeMetrics.width / 2,
+            top: isSquare ? 180 : 320,
+            transform: "translateX(-50%)",
+            padding: "22px 42px",
+            borderRadius: 16,
+            background: cardBg,
+            border: `2px solid ${borderColor}`,
+            boxShadow: `0 12px 32px ${style.chrome.dividerShadow}`,
+            textAlign: "center",
+            opacity: introOpacity,
+            pointerEvents: "none",
+            maxWidth: "82%",
+          }}
+        >
+          <div style={{ fontFamily: style.fonts.arabicBody, fontSize: 38, fontWeight: 700, color: textColor }}>
+            {introCard.title}
+          </div>
+          {introCard.subtitle && (
+            <div style={{ marginTop: 8, fontFamily: style.fonts.ui, fontSize: 21, color: subtextColor }}>
+              {introCard.subtitle}
+            </div>
+          )}
+        </div>
+      )}
+
+      {showOutro && outroCard && outroOpacity > 0.02 && (
+        <div
+          style={{
+            position: "absolute",
+            left: isSidePanel ? activeMetrics.stageWidth / 2 : activeMetrics.width / 2,
+            top: isSquare ? 180 : 320,
+            transform: "translateX(-50%)",
+            padding: "22px 42px",
+            borderRadius: 16,
+            background: cardBg,
+            border: `2px solid ${borderColor}`,
+            boxShadow: `0 12px 32px ${style.chrome.dividerShadow}`,
+            textAlign: "center",
+            opacity: outroOpacity,
+            pointerEvents: "none",
+            maxWidth: "82%",
+          }}
+        >
+          <div style={{ fontFamily: style.fonts.arabicBody, fontSize: 36, fontWeight: 700, color: accentColor }}>
+            {outroCard.title}
+          </div>
+          {outroCard.subtitle && (
+            <div style={{ marginTop: 8, fontFamily: style.fonts.ui, fontSize: 21, color: subtextColor }}>
+              {outroCard.subtitle}
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 };
