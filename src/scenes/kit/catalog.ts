@@ -1256,6 +1256,62 @@ export const ASSET_CATALOG: readonly AssetCatalogEntry[] = [
     era: "makkan-madinan",
     tags: ["shackles", "freedom", "liberation", "balad"],
   },
+  {
+    kind: "mizanBeamScale",
+    type: "prop",
+    biome: "cosmic",
+    era: "universal",
+    tags: ["mizan", "scale", "balance", "justice", "brass"],
+  },
+  {
+    kind: "reedRiverCradle",
+    type: "prop",
+    biome: "sea",
+    era: "pre-islamic",
+    tags: ["cradle", "reed", "basket", "nile", "musa", "river"],
+  },
+  {
+    kind: "brassAstrolabe",
+    type: "prop",
+    biome: "cosmic",
+    era: "classical",
+    tags: ["astrolabe", "stars", "navigation", "brass", "science"],
+  },
+  {
+    kind: "sandHourglass",
+    type: "prop",
+    biome: "desert",
+    era: "universal",
+    tags: ["hourglass", "time", "sand", "lifespan", "asr"],
+  },
+  {
+    kind: "lateenDhow",
+    type: "prop",
+    biome: "sea",
+    era: "classical",
+    tags: ["dhow", "ship", "sail", "sea", "voyage"],
+  },
+  {
+    kind: "caravanCamelRig",
+    type: "prop",
+    biome: "desert",
+    era: "universal",
+    tags: ["camel", "caravan", "travel", "desert", "mount"],
+  },
+  {
+    kind: "brassOilLampStand",
+    type: "prop",
+    biome: "court",
+    era: "classical",
+    tags: ["lamp", "light", "noor", "sanctuary", "oil"],
+  },
+  {
+    kind: "quillScrollDesk",
+    type: "prop",
+    biome: "court",
+    era: "classical",
+    tags: ["quill", "qalam", "scroll", "lectern", "knowledge"],
+  },
 ];
 
 export const searchAssets = (

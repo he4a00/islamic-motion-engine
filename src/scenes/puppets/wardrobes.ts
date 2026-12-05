@@ -6,7 +6,11 @@ export type WardrobePreset =
   | "bedouin"
   | "scholar"
   | "traveler"
-  | "royal";
+  | "royal"
+  | "mariner"
+  | "andalusian"
+  | "sabaean"
+  | "ascetic";
 
 export type PuppetHeadwear = "hood" | "turban" | "hijab" | "kufi" | "nemes";
 
@@ -114,6 +118,46 @@ export const WARDROBE_DEFAULTS: Record<WardrobePreset, WardrobeDefaults> = {
     wrap: "#efe0b9",
     headwear: "turban",
     archetype: "monarch",
+  },
+  mariner: {
+    id: "mariner",
+    label: "Mariner",
+    eraNote: "Red Sea and Indian Ocean seafarer tunic in deep slate-indigo with coarse ochre waist wrap.",
+    robe: "#284357",
+    sash: "#b57c3b",
+    wrap: "#dfd3bb",
+    headwear: "turban",
+    archetype: "laborer",
+  },
+  andalusian: {
+    id: "andalusian",
+    label: "Andalusian",
+    eraNote: "Classical Cordoban emerald-teal outer robe with saffron brocade sash and crisp ivory turban.",
+    robe: "#1e594f",
+    sash: "#d19c38",
+    wrap: "#f5efe1",
+    headwear: "turban",
+    archetype: "elder",
+  },
+  sabaean: {
+    id: "sabaean",
+    label: "Sabaean",
+    eraNote: "Ancient South Arabian terracotta-bronze mantle with lapis sash and cream woven head wrap.",
+    robe: "#7a3b2e",
+    sash: "#224870",
+    wrap: "#ede2c8",
+    headwear: "turban",
+    archetype: "ancientNoble",
+  },
+  ascetic: {
+    id: "ascetic",
+    label: "Ascetic",
+    eraNote: "Humble undyed camel-wool garment with simple knotted umber cord and hooded travel cloak.",
+    robe: "#9c876c",
+    sash: "#5b4633",
+    wrap: "#d8ccb4",
+    headwear: "hood",
+    archetype: "shepherd",
   },
 };
 

@@ -154,6 +154,16 @@ import {
   DeedsLedgerProp,
   CaveHiraLampProp,
 } from "./QiyamahStoryProps";
+import {
+  MizanBeamScale,
+  ReedRiverCradle,
+  BrassAstrolabe,
+  SandHourglass,
+  LateenDhow,
+  CaravanCamelRig,
+  BrassOilLampStand,
+  QuillScrollDesk,
+} from "./expansionProps";
 
 export const PROP_COMPONENTS: Record<string, FC<PropProps>> = {
   column: Column,
@@ -280,6 +290,14 @@ export const PROP_COMPONENTS: Record<string, FC<PropProps>> = {
   shatteredRefuge: ShatteredRefugeProp,
   deedsLedger: DeedsLedgerProp,
   caveHiraLamp: CaveHiraLampProp,
+  mizanBeamScale: MizanBeamScale,
+  reedRiverCradle: ReedRiverCradle,
+  brassAstrolabe: BrassAstrolabe,
+  sandHourglass: SandHourglass,
+  lateenDhow: LateenDhow,
+  caravanCamelRig: CaravanCamelRig,
+  brassOilLampStand: BrassOilLampStand,
+  quillScrollDesk: QuillScrollDesk,
 };
 
 export type { PropProps };
