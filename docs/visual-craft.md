@@ -17,6 +17,28 @@
 - Opt out per story or per beat with `autoAtmosphere: false` if a scene demands a completely custom atmosphere.
 - When authoring new sets or props, reuse the 9 `pal.*`-tokenized, `useId()`-safe, `mulberry32`-deterministic primitives in `src/scenes/kit/primitives.tsx` (`StoneArch`, `SandDunes`, `PalmCluster`, `VolumetricBeam`, `WaterRipple`, `CloudBank`, `LanternGlow`, `StarField`, `ArchitecturalWall`).
 
+## 2B. Unified Lighting Rig (`src/scenes/kit/LightRig.tsx`)
+
+Every beat resolves a single directional light rig (`{ azimuthDeg, elevation, color, intensity }`) shared by `Stage.tsx`, all `Puppet` variants, and the scene kit primitives (`StoneArch`, `PalmCluster`, `SandDunes`, `ArchitecturalWall`, `LanternGlow`).
+
+- **Beat & Direction Field**: Set `light?: { dir?: "left" | "right" | "front" | "back" | "top" | "bottom-left" | "bottom-right"; elevation?: number; warmth?: number; intensity?: number }` on a `BeatDirection` or `StoryDirection`.
+- **Resolution Precedence**:
+  1. CLI override (`--light-dir`, `--light-elevation`, `--light-warmth`, `--light-intensity`)
+  2. `beat.light`
+  3. `direction.light`
+  4. Inferred from the scene's own sun/moon position, backdrop, mood, and world state (`inferSceneLight`)
+  5. Per-style default (`STYLE_DEFAULT_LIGHTS`)
+- **Shadow & Rim Model**:
+  - **Contact Shadow**: Ground-plane ellipse on the actor's `y` baseline, scaled with actor `scale`, offset along the light azimuth, and sized/softened from `elevation` (high sun gives a tight crisp shadow, low sun gives a long soft shadow), tinted from the active style's `shadowTint` token.
+  - **Directional Cast Shadow**: SVG `<feDropShadow>` filter offset and blurred along the light azimuth in world coordinates (independent of actor `flip`), tinted from `shadowTint`.
+  - **Rim Light**: Low-opacity leading-edge highlight along the silhouette facing the light, derived from the style accent token and restrained on `faceLight` prophets so `CelestialFaceLight` always dominates.
+- **Reviewing Light Directions**: Compare one beat frame under opposite light directions side by side:
+
+```bash
+npm run compare -- --id luqman-wisdom --frame 45 --lights left,right
+npm run stills -- --id luqman-wisdom --beats --light-dir left
+```
+
 ## 3. Motion, Camera & Multi-Format Discipline
 
 - Every beat should pass the Mute Test with a clear `Setup -> Action -> Result` micro-arc.

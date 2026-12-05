@@ -19,6 +19,7 @@ import {
 } from "@remotion/renderer";
 import {
   getFfmpegBinaries,
+  LIGHT_DIRS,
   parseArgs,
   PUPPET_STYLE_IDS,
   resolveStory,
@@ -36,22 +37,57 @@ const DEFAULT_STYLES = [
 const args = parseArgs(process.argv.slice(2));
 
 if (!args.id || args.help === "true" || args.h === "true") {
-  console.log(`Islamic Motion Engine - Side-by-Side Style Comparator
+  console.log(`Islamic Motion Engine - Side-by-Side Style & Light Comparator
 
 Usage:
-  node scripts/cli.mjs compare --id <slugOrCompId> [--frame <N>] [--styles s1,s2,s3,s4] [--puppet-style <id>] [--format <vertical|landscape|square>] [--scale <0.5>] [--out <path>]
+  node scripts/cli.mjs compare --id <slugOrCompId> [--frame <N>] [--styles s1,s2,s3,s4] [--lights left,right] [--style <id>] [--light-dir <dir>] [--puppet-style <id>] [--format <vertical|landscape|square>] [--scale <0.5>] [--out <path>]
 
 Default styles:
   ${DEFAULT_STYLES.join(", ")}
 
 Available styles:
   ${STYLE_IDS.join(", ")}
+
+Available light directions:
+  ${LIGHT_DIRS.join(", ")}
 `);
   process.exit(args.help === "true" || args.h === "true" ? 0 : 1);
 }
 
 const story = resolveStory(args.id);
 const compId = story.id;
+
+const chosenLights = args.lights
+  ? String(args.lights)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+  : null;
+
+if (chosenLights) {
+  if (chosenLights.length < 2) {
+    console.error("Provide at least 2 light directions to compare (comma-separated via --lights).");
+    process.exit(1);
+  }
+  for (const dir of chosenLights) {
+    if (!LIGHT_DIRS.includes(dir)) {
+      console.error(`Unknown light direction "${dir}". Valid directions: ${LIGHT_DIRS.join(", ")}`);
+      process.exit(1);
+    }
+  }
+}
+
+const singleStyleOverride = args.style;
+if (singleStyleOverride && !STYLE_IDS.includes(singleStyleOverride)) {
+  console.error(`Unknown style "${singleStyleOverride}". Valid styles: ${STYLE_IDS.join(", ")}`);
+  process.exit(1);
+}
+
+const singleLightDir = args["light-dir"] ?? args.lightDir;
+if (singleLightDir && !LIGHT_DIRS.includes(singleLightDir)) {
+  console.error(`Unknown light-dir "${singleLightDir}". Valid directions: ${LIGHT_DIRS.join(", ")}`);
+  process.exit(1);
+}
 
 const chosenStyles = args.styles
   ? String(args.styles)
@@ -60,17 +96,19 @@ const chosenStyles = args.styles
       .filter(Boolean)
   : DEFAULT_STYLES;
 
-if (chosenStyles.length < 2) {
+if (!chosenLights && chosenStyles.length < 2) {
   console.error("Provide at least 2 styles to compare (comma-separated via --styles).");
   process.exit(1);
 }
 
-for (const st of chosenStyles) {
-  if (!STYLE_IDS.includes(st)) {
-    console.error(
-      `Unknown style "${st}". Valid styles: ${STYLE_IDS.join(", ")}`,
-    );
-    process.exit(1);
+if (!chosenLights) {
+  for (const st of chosenStyles) {
+    if (!STYLE_IDS.includes(st)) {
+      console.error(
+        `Unknown style "${st}". Valid styles: ${STYLE_IDS.join(", ")}`,
+      );
+      process.exit(1);
+    }
   }
 }
 
@@ -96,8 +134,28 @@ const outFile = path.resolve(
 );
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 
+const variants = chosenLights
+  ? chosenLights.map((dir) => ({
+      label: `light:${dir}`,
+      inputProps: {
+        ...(singleStyleOverride ? { styleOverride: singleStyleOverride } : {}),
+        ...(puppetStyleOverride ? { puppetStyleOverride } : {}),
+        ...(formatOverride ? { formatOverride } : {}),
+        lightOverride: { dir },
+      },
+    }))
+  : chosenStyles.map((styleId) => ({
+      label: styleId,
+      inputProps: {
+        styleOverride: styleId,
+        ...(puppetStyleOverride ? { puppetStyleOverride } : {}),
+        ...(formatOverride ? { formatOverride } : {}),
+        ...(singleLightDir ? { lightOverride: { dir: singleLightDir } } : {}),
+      },
+    }));
+
 console.log(
-  `Bundling project once to compare ${chosenStyles.length} styles for ${compId}...`,
+  `Bundling project once to compare ${variants.length} ${chosenLights ? "light directions" : "styles"} for ${compId}...`,
 );
 const serveUrl = await bundle({
   entryPoint: path.resolve("src/index.ts"),
@@ -111,11 +169,9 @@ try {
   const tilePaths = [];
   let chosenFrame = null;
 
-  for (let i = 0; i < chosenStyles.length; i++) {
-    const styleId = chosenStyles[i];
-    const inputProps = { styleOverride: styleId };
-    if (puppetStyleOverride) inputProps.puppetStyleOverride = puppetStyleOverride;
-    if (formatOverride) inputProps.formatOverride = formatOverride;
+  for (let i = 0; i < variants.length; i++) {
+    const variant = variants[i];
+    const inputProps = variant.inputProps;
 
     const composition = await selectComposition({
       serveUrl,
@@ -150,11 +206,11 @@ try {
         }
       }
       console.log(
-        `Rendering frame ${chosenFrame} (${composition.width}x${composition.height}, scale ${scale}) across ${chosenStyles.length} styles...`,
+        `Rendering frame ${chosenFrame} (${composition.width}x${composition.height}, scale ${scale}) across ${variants.length} variants...`,
       );
     }
 
-    const tilePath = path.join(tmpDir, `tile_${i}_${styleId}.png`);
+    const tilePath = path.join(tmpDir, `tile_${i}_${variant.label.replace(/[^a-z0-9_-]/gi, "_")}.png`);
     await renderStill({
       composition,
       serveUrl,
@@ -166,7 +222,7 @@ try {
       puppeteerInstance: browser,
     });
     tilePaths.push(tilePath);
-    console.log(`  [${i + 1}/${chosenStyles.length}] ${styleId}`);
+    console.log(`  [${i + 1}/${variants.length}] ${variant.label}`);
   }
 
   const bins = await getFfmpegBinaries();
@@ -194,7 +250,7 @@ try {
   }
 
   console.log(`\nContact sheet ready: ${outFile}`);
-  console.log(`Order (left to right): ${chosenStyles.join(" | ")}`);
+  console.log(`Order (left to right): ${variants.map((v) => v.label).join(" | ")}`);
 } finally {
   await browser.close({ silent: true });
   fs.rmSync(tmpDir, { recursive: true, force: true });

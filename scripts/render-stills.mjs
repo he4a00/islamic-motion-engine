@@ -13,6 +13,7 @@ import {
   selectComposition,
 } from "@remotion/renderer";
 import {
+  LIGHT_DIRS,
   parseArgs,
   PUPPET_STYLE_IDS,
   resolveStory,
@@ -24,7 +25,7 @@ const args = parseArgs(process.argv.slice(2));
 const rawId = args.id;
 if (!rawId || args.help === "true") {
   console.error(
-    "Usage: node scripts/render-stills.mjs --id <StorySlugOrCompId> [--beats | --frames 45,130,...] [--style <styleId>] [--puppet-style <puppetStyleId>] [--format <vertical|landscape|square>] [--out <dir>] [--scale 1]",
+    "Usage: node scripts/render-stills.mjs --id <StorySlugOrCompId> [--beats | --frames 45,130,...] [--style <styleId>] [--puppet-style <puppetStyleId>] [--format <vertical|landscape|square>] [--light-dir <dir>] [--light-elevation <deg>] [--light-warmth <0..1>] [--light-intensity <0..1>] [--out <dir>] [--scale 1]",
   );
   process.exit(args.help === "true" ? 0 : 1);
 }
@@ -34,6 +35,10 @@ const id = story.id;
 const styleOverride = args.style;
 const puppetStyleOverride = args["puppet-style"] ?? args.puppetStyle;
 const formatOverride = args.format;
+const lightDirOverride = args["light-dir"] ?? args.lightDir;
+const lightElevOverride = args["light-elevation"] ?? args.lightElevation;
+const lightWarmthOverride = args["light-warmth"] ?? args.lightWarmth;
+const lightIntensityOverride = args["light-intensity"] ?? args.lightIntensity;
 
 if (styleOverride && !STYLE_IDS.includes(styleOverride)) {
   console.error(
@@ -56,10 +61,33 @@ if (formatOverride && !VIDEO_FORMATS.includes(formatOverride)) {
   process.exit(1);
 }
 
+if (lightDirOverride && !LIGHT_DIRS.includes(lightDirOverride)) {
+  console.error(
+    `Unknown light-dir "${lightDirOverride}". Valid directions: ${LIGHT_DIRS.join(", ")}`,
+  );
+  process.exit(1);
+}
+
+const lightOverride = {};
+if (lightDirOverride) lightOverride.dir = lightDirOverride;
+if (lightElevOverride !== undefined) {
+  const n = Number(lightElevOverride);
+  if (Number.isFinite(n)) lightOverride.elevation = n;
+}
+if (lightWarmthOverride !== undefined) {
+  const n = Number(lightWarmthOverride);
+  if (Number.isFinite(n)) lightOverride.warmth = n;
+}
+if (lightIntensityOverride !== undefined) {
+  const n = Number(lightIntensityOverride);
+  if (Number.isFinite(n)) lightOverride.intensity = n;
+}
+
 const suffixParts = [
   styleOverride,
   puppetStyleOverride,
   formatOverride,
+  lightDirOverride ? `light-${lightDirOverride}` : null,
 ].filter(Boolean);
 
 const outDir =
@@ -77,11 +105,13 @@ const inputProps = {};
 if (styleOverride) inputProps.styleOverride = styleOverride;
 if (puppetStyleOverride) inputProps.puppetStyleOverride = puppetStyleOverride;
 if (formatOverride) inputProps.formatOverride = formatOverride;
+if (Object.keys(lightOverride).length > 0) inputProps.lightOverride = lightOverride;
 
 const overrideSummary = [
   styleOverride ? `style: ${styleOverride}` : null,
   puppetStyleOverride ? `puppetStyle: ${puppetStyleOverride}` : null,
   formatOverride ? `format: ${formatOverride}` : null,
+  lightDirOverride ? `light: ${lightDirOverride}` : null,
 ]
   .filter(Boolean)
   .join(", ");

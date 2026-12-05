@@ -22,6 +22,16 @@ export const PUPPET_STYLE_IDS = [
 
 export const VIDEO_FORMATS = ["vertical", "landscape", "square"];
 
+export const LIGHT_DIRS = [
+  "left",
+  "right",
+  "front",
+  "back",
+  "top",
+  "bottom-left",
+  "bottom-right",
+];
+
 export const BIOME_KINDS = [
   "desert",
   "oasis",
