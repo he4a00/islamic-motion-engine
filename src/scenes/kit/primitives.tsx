@@ -3,6 +3,7 @@ import { interpolateColors } from "remotion";
 import { clamp01 } from "../../engine/theme";
 import type { Palette } from "../palette";
 import { mulberry32 } from "../random";
+import { computeShadowGeometry, useLight } from "./LightRig";
 
 const shade = (color: string, target: string, amount: number): string =>
   interpolateColors(clamp01(amount), [0, 1], [color, target]);
@@ -42,6 +43,7 @@ export const StoneArch: React.FC<StoneArchProps> = ({
   seed = 101,
 }) => {
   const uid = useId().replace(/:/g, "");
+  const light = useLight();
   const halfW = width / 2;
   const outerHalfW = halfW + spandrelPadding;
   const outerH = height + spandrelPadding * 0.9;
@@ -141,15 +143,21 @@ export const StoneArch: React.FC<StoneArchProps> = ({
   return (
     <g transform={`translate(${x} ${y})`} opacity={opacity}>
       <defs>
-        <linearGradient id={`arch-stone-${uid}`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient
+          id={`arch-stone-${uid}`}
+          x1={light.castX > 0 ? "0" : "1"}
+          y1="0"
+          x2={light.castX > 0 ? "1" : "0"}
+          y2="1"
+        >
           <stop offset="0%" stopColor={stoneLight} />
           <stop offset="55%" stopColor={stoneMid} />
           <stop offset="100%" stopColor={stoneWarm} />
         </linearGradient>
         <linearGradient id={`arch-recess-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={pal.ink} stopOpacity={shadowDepth} />
+          <stop offset="0%" stopColor={light.shadowColor} stopOpacity={shadowDepth} />
           <stop offset="45%" stopColor={stoneDark} stopOpacity={shadowDepth * 0.55} />
-          <stop offset="100%" stopColor={pal.ink} stopOpacity={0} />
+          <stop offset="100%" stopColor={light.shadowColor} stopOpacity={0} />
         </linearGradient>
         <clipPath id={`arch-opening-clip-${uid}`}>
           <path d={openingPath} />
@@ -170,11 +178,11 @@ export const StoneArch: React.FC<StoneArchProps> = ({
         />
         <path
           d={openingPath}
-          transform="translate(14 10)"
+          transform={`translate(${(light.castX * 14).toFixed(1)} ${(8 + light.castY * 10).toFixed(1)})`}
           fill="none"
-          stroke={pal.ink}
+          stroke={light.shadowColor}
           strokeWidth={18}
-          opacity={shadowDepth * 0.45}
+          opacity={shadowDepth * (0.35 + light.intensity * 0.25)}
         />
       </g>
 
@@ -293,10 +301,10 @@ export const StoneArch: React.FC<StoneArchProps> = ({
       <path
         d={openingPath}
         fill="none"
-        stroke={pal.cream}
-        strokeWidth={1.3}
-        opacity={0.35}
-        transform="translate(-1.5 -1.5)"
+        stroke={light.color}
+        strokeWidth={1.5}
+        opacity={0.22 + light.intensity * 0.22}
+        transform={`translate(${(-light.castX * 1.8).toFixed(1)} -1.5)`}
       />
     </g>
   );
@@ -332,6 +340,8 @@ export const SandDunes: React.FC<SandDunesProps> = ({
   opacity = 1,
 }) => {
   const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const shadowDir = light.castX < -0.1 ? -1 : 1;
   const layerCount = Math.max(1, Math.min(5, layers));
 
   const duneLayers = useMemo(() => {
@@ -357,9 +367,9 @@ export const SandDunes: React.FC<SandDunesProps> = ({
 
       const bodyPath = `${crestPath} L ${xOffset + width} ${bottomY} L ${xOffset} ${bottomY} Z`;
 
-      // Slip-face shadow polygons cascading down from the two primary peaks
-      const shadowPathA = `M ${p1x.toFixed(1)} ${p1y.toFixed(1)} C ${(p1x + 70).toFixed(1)} ${(p1y + 42).toFixed(1)}, ${(p1x + 150).toFixed(1)} ${(p1y + 85).toFixed(1)}, ${(p1x + 240).toFixed(1)} ${(ridgeY + 130).toFixed(1)} L ${(p1x - 18).toFixed(1)} ${(ridgeY + 125).toFixed(1)} Q ${(p1x - 8).toFixed(1)} ${(p1y + 48).toFixed(1)} ${p1x.toFixed(1)} ${p1y.toFixed(1)} Z`;
-      const shadowPathB = `M ${p3x.toFixed(1)} ${p3y.toFixed(1)} C ${(p3x + 64).toFixed(1)} ${(p3y + 40).toFixed(1)}, ${(p3x + 145).toFixed(1)} ${(p3y + 88).toFixed(1)}, ${(p3x + 220).toFixed(1)} ${(ridgeY + 135).toFixed(1)} L ${(p3x - 24).toFixed(1)} ${(ridgeY + 130).toFixed(1)} Q ${(p3x - 10).toFixed(1)} ${(p3y + 46).toFixed(1)} ${p3x.toFixed(1)} ${p3y.toFixed(1)} Z`;
+      // Slip-face shadow polygons cascading down from the two primary peaks along light azimuth
+      const shadowPathA = `M ${p1x.toFixed(1)} ${p1y.toFixed(1)} C ${(p1x + shadowDir * 70).toFixed(1)} ${(p1y + 42).toFixed(1)}, ${(p1x + shadowDir * 150).toFixed(1)} ${(p1y + 85).toFixed(1)}, ${(p1x + shadowDir * 240).toFixed(1)} ${(ridgeY + 130).toFixed(1)} L ${(p1x - shadowDir * 18).toFixed(1)} ${(ridgeY + 125).toFixed(1)} Q ${(p1x - shadowDir * 8).toFixed(1)} ${(p1y + 48).toFixed(1)} ${p1x.toFixed(1)} ${p1y.toFixed(1)} Z`;
+      const shadowPathB = `M ${p3x.toFixed(1)} ${p3y.toFixed(1)} C ${(p3x + shadowDir * 64).toFixed(1)} ${(p3y + 40).toFixed(1)}, ${(p3x + shadowDir * 145).toFixed(1)} ${(p3y + 88).toFixed(1)}, ${(p3x + shadowDir * 220).toFixed(1)} ${(ridgeY + 135).toFixed(1)} L ${(p3x - shadowDir * 24).toFixed(1)} ${(ridgeY + 130).toFixed(1)} Q ${(p3x - shadowDir * 10).toFixed(1)} ${(p3y + 46).toFixed(1)} ${p3x.toFixed(1)} ${p3y.toFixed(1)} Z`;
 
       const ripples = Array.from({ length: 7 }, () => ({
         x: xOffset + 120 + rand() * (width - 240),
@@ -378,9 +388,9 @@ export const SandDunes: React.FC<SandDunesProps> = ({
         ripples,
       };
     });
-  }, [layerCount, yBase, xOffset, width, height, seed]);
+  }, [layerCount, yBase, xOffset, width, height, seed, shadowDir]);
 
-  const highlightColor = shade(pal.sunGlow, pal.cream, 0.35);
+  const highlightColor = shade(light.color, pal.cream, 0.35);
 
   return (
     <g opacity={opacity}>
@@ -413,8 +423,8 @@ export const SandDunes: React.FC<SandDunesProps> = ({
       </defs>
 
       {duneLayers.map((d) => {
-        const valleyColor = shade(pal.groundDeep, pal.ink, 0.24 + d.depthNorm * 0.16);
-        const crestOpacity = 0.35 + d.depthNorm * 0.4;
+        const valleyColor = shade(pal.groundDeep, light.shadowColor, 0.24 + d.depthNorm * 0.16);
+        const crestOpacity = (0.28 + d.depthNorm * 0.38) * (0.65 + light.intensity * 0.35);
         const driftX = Math.sin(t * 0.5 + d.idx * 1.4) * windDrift * 14;
         return (
           <g key={d.idx}>
@@ -496,6 +506,9 @@ export const PalmCluster: React.FC<PalmClusterProps> = ({
   opacity = 1,
 }) => {
   const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const shadowGeo = computeShadowGeometry(light);
+  const elevNorm = clamp01((light.elevation - 5) / 80);
   const palmCount = Math.max(1, Math.min(5, count));
 
   const palms = useMemo(() => {
@@ -531,12 +544,24 @@ export const PalmCluster: React.FC<PalmClusterProps> = ({
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
       <defs>
-        <linearGradient id={`palm-trunk-${uid}`} x1="0" y1="0" x2="1" y2="0">
+        <linearGradient
+          id={`palm-trunk-${uid}`}
+          x1={light.castX > 0 ? "0" : "1"}
+          y1="0"
+          x2={light.castX > 0 ? "1" : "0"}
+          y2="0"
+        >
           <stop offset="0%" stopColor={trunkLight} />
           <stop offset="50%" stopColor={pal.wood} />
           <stop offset="100%" stopColor={trunkDark} />
         </linearGradient>
-        <linearGradient id={`palm-frond-${uid}`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient
+          id={`palm-frond-${uid}`}
+          x1={light.castX > 0 ? "0" : "1"}
+          y1="0"
+          x2={light.castX > 0 ? "1" : "0"}
+          y2="1"
+        >
           <stop offset="0%" stopColor={frondDark} />
           <stop offset="55%" stopColor={pal.olive} />
           <stop offset="100%" stopColor={pal.oliveLight} />
@@ -545,12 +570,12 @@ export const PalmCluster: React.FC<PalmClusterProps> = ({
 
       {/* Shared oasis ground shadow */}
       <ellipse
-        cx={12}
-        cy={8}
-        rx={62 + palmCount * 18}
-        ry={14}
-        fill={pal.ink}
-        opacity={0.18}
+        cx={shadowGeo.contactOffsetX * 1.15}
+        cy={6 + shadowGeo.contactOffsetY * 0.45}
+        rx={(56 + palmCount * 18) * (0.9 + (1 - elevNorm) * 0.32)}
+        ry={13}
+        fill={light.shadowColor}
+        opacity={clamp01(0.12 + light.intensity * 0.14)}
       />
 
       {palms
@@ -1006,6 +1031,9 @@ export const LanternGlow: React.FC<LanternGlowProps> = ({
   seed = 709,
 }) => {
   const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const metalHighlightStop =
+    light.castX > 0.15 ? "28%" : light.castX < -0.15 ? "72%" : "48%";
   const swayDeg = Math.sin(t * 1.15 + seed * 0.37) * 2.4;
   const flickerWave =
     1 +
@@ -1033,7 +1061,7 @@ export const LanternGlow: React.FC<LanternGlowProps> = ({
         </radialGradient>
         <linearGradient id={`lantern-metal-${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor={metalShade} />
-          <stop offset="48%" stopColor={metalBody} />
+          <stop offset={metalHighlightStop} stopColor={metalBody} />
           <stop offset="100%" stopColor={metalShade} />
         </linearGradient>
       </defs>
@@ -1312,6 +1340,8 @@ export const ArchitecturalWall: React.FC<ArchitecturalWallProps> = ({
   opacity = 1,
 }) => {
   const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const nicheShadowLeft = light.castX >= 0;
 
   const plasterLight = shade(pal.paper, pal.cream, 0.3);
   const plasterMid = pal.paperDeep;
@@ -1369,11 +1399,11 @@ export const ArchitecturalWall: React.FC<ArchitecturalWallProps> = ({
           <stop offset="100%" stopColor={plasterWarm} />
         </linearGradient>
         <linearGradient id={`wall-ao-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={pal.ink} stopOpacity={0} />
-          <stop offset="100%" stopColor={pal.ink} stopOpacity={0.32} />
+          <stop offset="0%" stopColor={light.shadowColor} stopOpacity={0} />
+          <stop offset="100%" stopColor={light.shadowColor} stopOpacity={0.32} />
         </linearGradient>
         <linearGradient id={`wall-niche-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={pal.ink} stopOpacity={0.48} />
+          <stop offset="0%" stopColor={light.shadowColor} stopOpacity={0.48} />
           <stop offset="55%" stopColor={nicheRecess} stopOpacity={0.34} />
           <stop offset="100%" stopColor={plasterWarm} stopOpacity={0.18} />
         </linearGradient>
@@ -1437,13 +1467,17 @@ export const ArchitecturalWall: React.FC<ArchitecturalWallProps> = ({
                 strokeWidth={2}
                 strokeLinejoin="round"
               />
-              {/* Inner left cast shadow for recessed relief */}
+              {/* Inner directional cast shadow for recessed relief */}
               <path
-                d={`M ${nx - halfNW + 2} ${nicheBottom - 2} L ${nx - halfNW + 2} ${archSpring} Q ${nx - halfNW + 2} ${nicheTopY + 12} ${nx} ${nicheTopY + 3}`}
+                d={
+                  nicheShadowLeft
+                    ? `M ${nx - halfNW + 2} ${nicheBottom - 2} L ${nx - halfNW + 2} ${archSpring} Q ${nx - halfNW + 2} ${nicheTopY + 12} ${nx} ${nicheTopY + 3}`
+                    : `M ${nx + halfNW - 2} ${nicheBottom - 2} L ${nx + halfNW - 2} ${archSpring} Q ${nx + halfNW - 2} ${nicheTopY + 12} ${nx} ${nicheTopY + 3}`
+                }
                 fill="none"
-                stroke={pal.ink}
+                stroke={light.shadowColor}
                 strokeWidth={4}
-                opacity={0.24}
+                opacity={0.16 + light.intensity * 0.14}
               />
               {/* Carved sill ledge */}
               <rect
@@ -1485,12 +1519,12 @@ export const ArchitecturalWall: React.FC<ArchitecturalWallProps> = ({
           />
           <line
             x1={-4}
-            y1={7}
+            y1={7 + light.castY * 3}
             x2={width + 4}
-            y2={7}
-            stroke={pal.ink}
+            y2={7 + light.castY * 3}
+            stroke={light.shadowColor}
             strokeWidth={1.6}
-            opacity={0.28}
+            opacity={0.22 + light.intensity * 0.12}
           />
         </g>
       )}

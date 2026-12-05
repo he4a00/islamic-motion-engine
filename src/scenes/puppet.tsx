@@ -1,6 +1,8 @@
 import React, { useId } from "react";
 import { interpolateColors } from "remotion";
 import { usePuppetStyle, useVisualStyle } from "../engine/styles";
+import { clamp01 } from "../engine/theme";
+import { computeShadowGeometry, useLight } from "./kit/LightRig";
 import type { Palette } from "./palette";
 import { POSES, type PuppetPose } from "./puppets/poses";
 import { WARDROBE_DEFAULTS, type WardrobePreset } from "./puppets/wardrobes";
@@ -74,7 +76,7 @@ const Sleeve: React.FC<{
         {/* Handheld Props attached to the forward wrist/hand */}
         {side === 1 && prop === "staff" && (
           <g transform="translate(0, 8) rotate(-10)">
-            <ellipse cx="0" cy="120" rx="6" ry="2" fill="#080402" opacity={0.4} />
+            <ellipse cx="0" cy="120" rx="6" ry="2" fill={pal.ink} opacity={0.35} />
             <line x1="0" y1="-140" x2="0" y2="120" stroke="#542b10" strokeWidth={5} strokeLinecap="round" />
             <line x1="0" y1="-140" x2="0" y2="120" stroke="#9a5b28" strokeWidth={2.4} strokeLinecap="round" />
             <path
@@ -175,6 +177,7 @@ export const AngelWings: React.FC<{
   t: number;
   offsetY?: number;
 }> = ({ pal, uid, t, offsetY = 0 }) => {
+  const visualStyle = useVisualStyle();
   const flap = Math.sin(t * 2.8) * 3.6;
   const breatheWing = Math.cos(t * 1.6) * 1.8;
   const wingY = 0 + offsetY; // Anchored directly on the back / shoulder blades
@@ -345,7 +348,18 @@ export const AngelWings: React.FC<{
   };
 
   return (
-    <g style={{ filter: "drop-shadow(0 8px 20px rgba(254, 240, 138, 0.45))" }}>
+    <g filter={`url(#wing-glow-${uid})`}>
+      <defs>
+        <filter id={`wing-glow-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow
+            dx="0"
+            dy="8"
+            stdDeviation="10"
+            floodColor={visualStyle.ink.noorHaloTint}
+            floodOpacity="0.45"
+          />
+        </filter>
+      </defs>
       {/* Divine Celestial Halo behind the feathered wings */}
       <ellipse
         cx="0"
@@ -365,7 +379,8 @@ export const ProstratingAngelWings: React.FC<{
   pal: Palette;
   uid: string;
   t: number;
-}> = ({ pal, uid: _uid, t }) => {
+}> = ({ pal, uid, t }) => {
+  const visualStyle = useVisualStyle();
   const breathe = Math.sin(t * 1.8) * 1.5;
   const flap = Math.sin(t * 2.2) * 2.5;
 
@@ -442,8 +457,19 @@ export const ProstratingAngelWings: React.FC<{
   };
 
   return (
-    <g style={{ filter: "drop-shadow(0 6px 16px rgba(254, 240, 138, 0.45))" }}>
-      <ellipse cx="0" cy="-60" rx="95" ry="45" fill="#fef08a" opacity={0.28} />
+    <g filter={`url(#pwing-glow-${uid})`}>
+      <defs>
+        <filter id={`pwing-glow-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow
+            dx="0"
+            dy="6"
+            stdDeviation="8"
+            floodColor={visualStyle.ink.noorHaloTint}
+            floodOpacity="0.45"
+          />
+        </filter>
+      </defs>
+      <ellipse cx="0" cy="-60" rx="95" ry="45" fill={visualStyle.ink.noorCoreTint} opacity={0.28} />
       {renderWingSide(-1)}
       {renderWingSide(1)}
     </g>
@@ -552,7 +578,7 @@ const CradlingBabyArms: React.FC<{
       {/* Swaddled Infant Bundle */}
       <g transform={`translate(2 ${-130 + rock * 0.4}) rotate(${rock} 2 -130)`}>
         {/* Soft shadow under baby */}
-        <ellipse cx={2} cy={16} rx={22} ry={7} fill="#2d1e0d" opacity={0.25} />
+        <ellipse cx={2} cy={16} rx={22} ry={7} fill={pal.ink} opacity={0.25} />
 
         {/* Swaddle Blanket Body */}
         <path
@@ -1018,11 +1044,7 @@ const FaintedPuppet: React.FC<{
   const breathe = Math.sin(t * 1.2) * 1.2;
 
   return (
-    <g style={{ filter: "drop-shadow(2px 4px 0 rgba(30,20,10,0.18))" }}>
-      {/* Ground shadow - pure natural desert floor shadow, STRICTLY NO RUG */}
-      <g transform="translate(0 6)">
-        <ellipse cx="0" cy="4" rx="105" ry="18" fill="#140d1a" opacity={0.4} />
-      </g>
+    <g>
 
       {/* Dropped Prophetic Wooden Staff lying fallen on the rock ground */}
       <g transform="translate(0 8)">
@@ -1193,6 +1215,7 @@ const SeatedPrayingPuppet: React.FC<{
   t,
   facing = "camera",
 }) => {
+  const light = useLight();
   const breathe = Math.sin(t * 1.8) * 1.5;
   const isFacingSide = facing === "side";
   const isFacing3Q = facing === "threeQuarter";
@@ -1218,7 +1241,7 @@ const SeatedPrayingPuppet: React.FC<{
   );
 
   return (
-    <g style={{ filter: "drop-shadow(3px 5px 0 rgba(64,44,18,0.14))" }}>
+    <g>
       {/* ============================================================== */}
       {/* DIRECTION A: FACING CAMERA (FRONT-VIEW JALSAH / TASHAHHUD DUA)  */}
       {/* ============================================================== */}
@@ -1227,7 +1250,11 @@ const SeatedPrayingPuppet: React.FC<{
           {/* 1. Prayer Rug in Front Perspective */}
           {!noRug ? (
             <g transform="translate(0 6)">
-              <polygon points="-86,24 86,24 72,-30 -72,-30" fill="#1b1208" opacity={0.3} />
+              <polygon
+                points={`${-86 + light.castX * 4},24 ${86 + light.castX * 4},24 ${72 + light.castX * 4},-30 ${-72 + light.castX * 4},-30`}
+                fill={light.shadowColor}
+                opacity={0.28}
+              />
               <polygon
                 points="-82,22 82,22 68,-28 -68,-28"
                 fill="#0d3744"
@@ -1264,15 +1291,11 @@ const SeatedPrayingPuppet: React.FC<{
                 />
               ))}
             </g>
-          ) : (
-            <g transform="translate(0 8)">
-              <ellipse cx="0" cy="4" rx="72" ry="14" fill="#1b150c" opacity={0.25} />
-            </g>
-          )}
+          ) : null}
 
           {/* 2. Folded Knees and Shins in Tashahhud Sitting (Front View) */}
           <g>
-            <ellipse cx="0" cy="4" rx="52" ry="10" fill="#091b22" opacity={0.25} />
+            <ellipse cx={light.castX * 3} cy="4" rx="52" ry="10" fill={light.shadowColor} opacity={0.2} />
 
             {/* Continuous Unified Lap & Thigh Drapery */}
             <path
@@ -1595,7 +1618,11 @@ const SeatedPrayingPuppet: React.FC<{
           {/* 1. Prayer Rug in 3/4 Perspective */}
           {!noRug ? (
             <g transform="translate(0 6)">
-              <polygon points="-84,20 80,24 64,-28 -68,-24" fill="#1b1208" opacity={0.3} />
+              <polygon
+                points={`${-84 + light.castX * 4},20 ${80 + light.castX * 4},24 ${64 + light.castX * 4},-28 ${-68 + light.castX * 4},-24`}
+                fill={light.shadowColor}
+                opacity={0.28}
+              />
               <polygon
                 points="-80,18 76,22 62,-26 -64,-22"
                 fill="#0d3744"
@@ -1611,15 +1638,11 @@ const SeatedPrayingPuppet: React.FC<{
                 strokeLinejoin="round"
               />
             </g>
-          ) : (
-            <g transform="translate(0 8)">
-              <ellipse cx="0" cy="4" rx="72" ry="14" fill="#1b150c" opacity={0.25} />
-            </g>
-          )}
+          ) : null}
 
           {/* 2. Folded Lower Body in 3/4 Perspective */}
           <g>
-            <ellipse cx="6" cy="4" rx="50" ry="10" fill="#091b22" opacity={0.25} />
+            <ellipse cx={6 + light.castX * 3} cy="4" rx="50" ry="10" fill={light.shadowColor} opacity={0.2} />
             {/* Unified 3/4 Drapery across far and near thighs */}
             <path
               d="M -26 -40
@@ -1736,7 +1759,11 @@ const SeatedPrayingPuppet: React.FC<{
           {/* 1. Prayer Rug or Ground Shadow in Profile */}
           {!noRug ? (
             <g transform="translate(0 4)">
-              <polygon points="-78,-2 78,-2 84,20 -84,20" fill="#1b1208" opacity={0.32} />
+              <polygon
+                points={`${-78 + light.castX * 4},-2 ${78 + light.castX * 4},-2 ${84 + light.castX * 4},20 ${-84 + light.castX * 4},20`}
+                fill={light.shadowColor}
+                opacity={0.28}
+              />
               <polygon
                 points="-74,0 74,0 80,18 -80,18"
                 fill="#0f2b38"
@@ -1758,11 +1785,7 @@ const SeatedPrayingPuppet: React.FC<{
                 </React.Fragment>
               ))}
             </g>
-          ) : (
-            <g transform="translate(0 6)">
-              <ellipse cx="0" cy="4" rx="72" ry="14" fill="#1b150c" opacity={0.3} />
-            </g>
-          )}
+          ) : null}
 
           {/* 2. Folded Shin & Foot Resting Under Heel on Ground */}
           <g>
@@ -1873,19 +1896,19 @@ const SeatedPrayingPuppet: React.FC<{
           {/* 1. Rug Receding Away */}
           {!noRug ? (
             <g transform="translate(0 6)">
-              <polygon points="-86,-30 86,-30 72,24 -72,24" fill="#1b1208" opacity={0.3} />
+              <polygon
+                points={`${-86 + light.castX * 4},-30 ${86 + light.castX * 4},-30 ${72 + light.castX * 4},24 ${-72 + light.castX * 4},24`}
+                fill={light.shadowColor}
+                opacity={0.28}
+              />
               <polygon points="-82,-28 82,-28 68,22 -68,22" fill="#0d3744" stroke="#d97706" strokeWidth={2.6} strokeLinejoin="round" />
               <polygon points="-74,-22 74,-22 62,18 -62,18" fill="#134758" stroke="#fbbf24" strokeWidth={1.8} strokeLinejoin="round" />
             </g>
-          ) : (
-            <g transform="translate(0 8)">
-              <ellipse cx="0" cy="4" rx="72" ry="14" fill="#1b150c" opacity={0.25} />
-            </g>
-          )}
+          ) : null}
 
           {/* 2. Folded Shins & Soles from Behind */}
           <g>
-            <ellipse cx="0" cy="4" rx="46" ry="10" fill="#091b22" opacity={0.25} />
+            <ellipse cx={light.castX * 3} cy="4" rx="46" ry="10" fill={light.shadowColor} opacity={0.2} />
             <path d="M -24 -40 C -42 -40 -48 -22 -44 2 C -38 12 -12 12 -8 4 C -6 -6 -12 -24 -24 -40 Z" fill={robeFill} stroke={pal.ink} strokeWidth={3} strokeLinejoin="round" />
             <path d="M 24 -40 C 42 -40 48 -22 44 2 C 38 12 12 12 8 4 C 6 -6 12 -24 24 -40 Z" fill={robeFill} stroke={pal.ink} strokeWidth={3} strokeLinejoin="round" />
             {/* Soles of Feet Visible from Rear */}
@@ -1958,18 +1981,23 @@ const ProstratingPuppet: React.FC<{
   uid,
   t,
 }) => {
+  const light = useLight();
   const breathe = Math.sin(t * 1.8) * 1.5;
 
   return (
-    <g style={{ filter: "drop-shadow(3px 5px 0 rgba(64,44,18,0.14))" }}>
+    <g>
       {/* If angel has wings, majestically display feathered wings sweeping down beside Sujood */}
       {wings && <ProstratingAngelWings pal={pal} uid={uid} t={t} />}
 
-      {/* For human prostration (e.g. Luqman), render traditional prayer rug; for pagans or outdoor, render ground shadow */}
+      {/* For human prostration (e.g. Luqman), render traditional prayer rug; for pagans or outdoor, rely on LightRig contact shadow */}
       {!wings && !noRug ? (
         <g transform="translate(0 4)">
           {/* Shadow */}
-          <polygon points="-78,-66 78,-66 84,14 -84,14" fill="#1b1208" opacity={0.32} />
+          <polygon
+            points={`${-78 + light.castX * 4},-66 ${78 + light.castX * 4},-66 ${84 + light.castX * 4},14 ${-84 + light.castX * 4},14`}
+            fill={light.shadowColor}
+            opacity={0.28}
+          />
           {/* Main Rug Cloth */}
           <polygon points="-74,-62 74,-62 80,10 -80,10" fill="#8f2d1e" stroke={pal.ink} strokeWidth={2.6} strokeLinejoin="round" />
           {/* Mihrab Arch / Inner pattern */}
@@ -1982,17 +2010,12 @@ const ProstratingPuppet: React.FC<{
             </React.Fragment>
           ))}
         </g>
-      ) : (
-        /* Floor shadow for non-rug prostration or angelic Sujood */
-        <g transform="translate(0 2)">
-          <ellipse cx="0" cy="2" rx="85" ry="16" fill="#1b150c" opacity={0.32} />
-        </g>
-      )}
-      <ellipse cx="0" cy="1" rx="22" ry="6" fill="#2d1e0d" opacity={0.32} />
-      <ellipse cx="-44" cy="1" rx="15" ry="5.5" fill="#2d1e0d" opacity={0.3} />
-      <ellipse cx="44" cy="1" rx="15" ry="5.5" fill="#2d1e0d" opacity={0.3} />
-      <ellipse cx="0" cy="-6" rx="60" ry="12" fill="#2d1e0d" opacity={0.16} />
-      <ellipse cx="0" cy="-28" rx="66" ry="15" fill="#2d1e0d" opacity={0.18} />
+      ) : null}
+      <ellipse cx={light.castX * 3} cy="1" rx="22" ry="6" fill={light.shadowColor} opacity={0.22} />
+      <ellipse cx={-44 + light.castX * 2} cy="1" rx="15" ry="5.5" fill={light.shadowColor} opacity={0.22} />
+      <ellipse cx={44 + light.castX * 2} cy="1" rx="15" ry="5.5" fill={light.shadowColor} opacity={0.22} />
+      <ellipse cx={light.castX * 3} cy="-6" rx="60" ry="12" fill={light.shadowColor} opacity={0.12} />
+      <ellipse cx={light.castX * 3} cy="-28" rx="66" ry="15" fill={light.shadowColor} opacity={0.14} />
 
       <g>
         <path
@@ -2306,6 +2329,8 @@ export const IblisPuppet: React.FC<{
   talking = 0,
 }) => {
   const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const shadowGeo = computeShadowGeometry(light);
   const from = POSES[prevPose] ?? POSES.stand;
   const to = POSES[pose] ?? POSES.stand;
   const f = Math.max(0, Math.min(1, blend));
@@ -2346,10 +2371,22 @@ export const IblisPuppet: React.FC<{
 
   return (
     <g
-      transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`}
+      transform={`translate(${x} ${y}) scale(${scale})`}
       opacity={visible * (1 - expelledProgress * 0.25)}
     >
       <defs>
+        <filter id={`iblis-cast-${uid}`} x="-35%" y="-25%" width="170%" height="150%">
+          <feDropShadow
+            dx={shadowGeo.castDx.toFixed(2)}
+            dy={shadowGeo.castDy.toFixed(2)}
+            stdDeviation={shadowGeo.castBlur.toFixed(2)}
+            floodColor={light.shadowColor}
+            floodOpacity={shadowGeo.castOpacity.toFixed(3)}
+          />
+        </filter>
+        <filter id={`iblis-contact-${uid}`} x="-40%" y="-80%" width="180%" height="260%">
+          <feGaussianBlur stdDeviation={shadowGeo.contactBlur.toFixed(2)} />
+        </filter>
         {/* Molten Magma Radial Gradient */}
         <radialGradient id={`magma-${uid}`} cx="50%" cy="40%" r="60%">
           <stop offset="0%" stopColor={magmaYellow} stopOpacity={0.95 - expelledProgress * 0.75} />
@@ -2435,8 +2472,18 @@ export const IblisPuppet: React.FC<{
       </g>
 
       {/* Shadow under feet */}
-      <ellipse cx="0" cy="12" rx="72" ry="16" fill="#000000" opacity={0.4} />
+      <ellipse
+        cx={shadowGeo.contactOffsetX}
+        cy={6 + shadowGeo.contactOffsetY}
+        rx={shadowGeo.contactRx * 1.2}
+        ry={shadowGeo.contactRy * 1.2}
+        fill={light.shadowColor}
+        opacity={shadowGeo.contactOpacity}
+        filter={`url(#iblis-contact-${uid})`}
+      />
 
+      <g filter={`url(#iblis-cast-${uid})`}>
+      <g transform={flip ? "scale(-1 1)" : undefined}>
       <g transform={`rotate(${lean + expelledProgress * 15}) scale(1 ${1 + breathe})`}>
         {/* Clawed Demonic Feet */}
         <g fill={obsidianBlack} stroke="#000000" strokeWidth={2.4}>
@@ -2731,6 +2778,8 @@ export const IblisPuppet: React.FC<{
           )}
         </g>
       </g>
+      </g>
+      </g>
     </g>
   );
 };
@@ -2758,6 +2807,9 @@ export const HoopoePuppet: React.FC<{
   floating = false,
   prop = "none",
 }) => {
+  const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const shadowGeo = computeShadowGeometry(light);
   // Gentle flight / breathing bob
   const bob = floating ? Math.sin(t * 7) * 14 : Math.sin(t * 2.5) * 2;
   // Flapping wings when flying
@@ -2770,11 +2822,34 @@ export const HoopoePuppet: React.FC<{
       transform={`translate(${x}, ${y + bob}) scale(${scale})`}
       opacity={visible}
     >
+      <defs>
+        <filter id={`hoopoe-cast-${uid}`} x="-40%" y="-30%" width="180%" height="160%">
+          <feDropShadow
+            dx={(shadowGeo.castDx * 0.65).toFixed(2)}
+            dy={(shadowGeo.castDy * 0.65).toFixed(2)}
+            stdDeviation={(shadowGeo.castBlur * 0.65).toFixed(2)}
+            floodColor={light.shadowColor}
+            floodOpacity={shadowGeo.castOpacity.toFixed(3)}
+          />
+        </filter>
+        <filter id={`hoopoe-contact-${uid}`} x="-40%" y="-80%" width="180%" height="260%">
+          <feGaussianBlur stdDeviation={(shadowGeo.contactBlur * 0.65).toFixed(2)} />
+        </filter>
+      </defs>
+      {/* Soft Ground Shadow if perched */}
+      {!floating && (
+        <ellipse
+          cx={shadowGeo.contactOffsetX * 0.55}
+          cy={4 + shadowGeo.contactOffsetY * 0.6}
+          rx={shadowGeo.contactRx * 0.52}
+          ry={shadowGeo.contactRy * 0.58}
+          fill={light.shadowColor}
+          opacity={shadowGeo.contactOpacity}
+          filter={`url(#hoopoe-contact-${uid})`}
+        />
+      )}
+      <g filter={`url(#hoopoe-cast-${uid})`}>
       <g transform={flip ? "scale(-1, 1)" : undefined}>
-        {/* Soft Ground Shadow if perched */}
-        {!floating && (
-          <ellipse cx="2" cy="10" rx="26" ry="6" fill="#080402" opacity={0.4} />
-        )}
 
         {/* Slender Dark Bird Feet / Claws touching ground */}
         {!floating && (
@@ -2929,6 +3004,7 @@ export const HoopoePuppet: React.FC<{
             <polygon points="0,-2.8 2.2,2.8 -2.2,2.8" fill="#fbbf24" />
           </g>
         )}
+      </g>
       </g>
     </g>
   );
@@ -3234,6 +3310,7 @@ export const JibreelPuppet: React.FC<{
   fullBodyLight = false,
 }) => {
   const uid = useId().replace(/:/g, "");
+  const visualStyle = useVisualStyle();
 
   // Majestic floating and cosmic breathing
   const floatBob = Math.sin(t * 1.4) * 12;
@@ -3249,13 +3326,20 @@ export const JibreelPuppet: React.FC<{
     <g
       transform={`translate(${x} ${y + floatBob}) scale(${scale * (flip ? -1 : 1)} ${scale})`}
       opacity={visible * (fullBodyLight ? 0.78 : 1)}
-      style={
-        fullBodyLight
-          ? { filter: "drop-shadow(0 0 14px rgba(254, 249, 195, 0.72))" }
-          : undefined
-      }
+      filter={fullBodyLight ? `url(#jibreel-glow-${uid})` : undefined}
     >
       <defs>
+        {fullBodyLight && (
+          <filter id={`jibreel-glow-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow
+              dx="0"
+              dy="0"
+              stdDeviation="7"
+              floodColor={visualStyle.ink.noorCoreTint}
+              floodOpacity="0.72"
+            />
+          </filter>
+        )}
         {/* Core celestial radiance */}
         <radialGradient id={`jibreel-core-${uid}`} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity={1} />
@@ -3425,6 +3509,8 @@ export const JinnArtisanPuppet: React.FC<{
   prop = "chisel",
 }) => {
   const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const shadowGeo = computeShadowGeometry(light);
   const from = POSES[prevPose] ?? POSES.stand;
   const to = POSES[pose] ?? POSES.stand;
   const f = Math.max(0, Math.min(1, blend));
@@ -3453,10 +3539,22 @@ export const JinnArtisanPuppet: React.FC<{
 
   return (
     <g
-      transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`}
+      transform={`translate(${x} ${y}) scale(${scale})`}
       opacity={visible}
     >
       <defs>
+        <filter id={`jinn-cast-${uid}`} x="-35%" y="-25%" width="170%" height="150%">
+          <feDropShadow
+            dx={shadowGeo.castDx.toFixed(2)}
+            dy={shadowGeo.castDy.toFixed(2)}
+            stdDeviation={shadowGeo.castBlur.toFixed(2)}
+            floodColor={light.shadowColor}
+            floodOpacity={shadowGeo.castOpacity.toFixed(3)}
+          />
+        </filter>
+        <filter id={`jinn-contact-${uid}`} x="-40%" y="-80%" width="180%" height="260%">
+          <feGaussianBlur stdDeviation={shadowGeo.contactBlur.toFixed(2)} />
+        </filter>
         {/* Jinn Smokeless Fire Core Aura Gradient */}
         <radialGradient id={`jinn-aura-${uid}`} cx="50%" cy="45%" r="55%">
           <stop offset="0%" stopColor={moltenAmber} stopOpacity={0.45 + flamePulse * 0.25} />
@@ -3510,9 +3608,19 @@ export const JinnArtisanPuppet: React.FC<{
       </g>
 
       {/* Shadow Under Feet */}
-      <ellipse cx="0" cy="14" rx="76" ry="18" fill="#000000" opacity={0.55} />
+      <ellipse
+        cx={shadowGeo.contactOffsetX}
+        cy={8 + shadowGeo.contactOffsetY}
+        rx={shadowGeo.contactRx * 1.25}
+        ry={shadowGeo.contactRy * 1.2}
+        fill={light.shadowColor}
+        opacity={shadowGeo.contactOpacity}
+        filter={`url(#jinn-contact-${uid})`}
+      />
 
       {/* Main Body */}
+      <g filter={`url(#jinn-cast-${uid})`}>
+      <g transform={flip ? "scale(-1 1)" : undefined}>
       <g transform={`rotate(${lean}) scale(1 ${1 + breathe})`}>
         {/* Powerful Jinn Feet with Bronze Anklets */}
         <path d="M -34 6 L -44 16 L -24 16 L -16 8 Z" fill={obsidianBlack} stroke="#000000" strokeWidth={2} />
@@ -3651,6 +3759,8 @@ export const JinnArtisanPuppet: React.FC<{
           <path d="M 0 -18 L 0 -2" stroke={moltenOrange} strokeWidth={2} fill="none" opacity={0.8} />
         </g>
       </g>
+      </g>
+      </g>
     </g>
   );
 };
@@ -3698,6 +3808,8 @@ export const Puppet: React.FC<Props> = ({
   const uid = useId().replace(/:/g, "");
   const visualStyle = useVisualStyle();
   const puppetStyle = usePuppetStyle();
+  const light = useLight();
+  const shadowGeo = computeShadowGeometry(light);
 
   const wardrobeDef = wardrobe ? WARDROBE_DEFAULTS[wardrobe] : undefined;
   const robe = robeProp || wardrobeDef?.robe || pal.teal;
@@ -3829,12 +3941,10 @@ export const Puppet: React.FC<Props> = ({
   const head = mix(from.head, to.head, f) + headBob + talkHead + craftHeadBob;
   const lean = mix(from.lean, to.lean, f) + craftLean + kneadLean + superviseLean;
 
-  const kneelStep = Math.max(0, Math.min(1, kneelAmount));
-  const isKneel = kneelStep > 0.01 || pose === "kneel" || prevPose === "kneel";
+  const isKneel = kneelAmount > 0.01 || pose === "kneel" || prevPose === "kneel";
   const kneelSquash = 1;
   const kneelSpread = 1;
   const kneelDrop = 0;
-  const kneelDropY = 0;
 
   const safeWrap = wrap || robe || pal.paper;
   const safeSash = sash || pal.terracotta || "#ca8a04";
@@ -3974,17 +4084,24 @@ export const Puppet: React.FC<Props> = ({
           ? baseSash
           : interpolateColors(0.25, [0, 1], [baseSash, shTint]);
 
-  const puppetDropShadowFilter = isPaperCutout
-    ? "drop-shadow(4px 6px 0 rgba(30,20,10,0.22))"
-    : isWoodcutCarved
-      ? "drop-shadow(4px 4px 0 rgba(22,24,26,0.24))"
-      : isShadowSilhouette
-        ? "drop-shadow(0 0 10px rgba(253, 230, 138, 0.2))"
-        : visualStyle.ink.puppetDropShadow === "none"
-          ? undefined
-          : visualStyle.ink.puppetDropShadow;
+  const localRimSide = light.rimSide * (flip ? -1 : 1);
+  const gradX1 = localRimSide > 0 ? "1" : "0";
+  const gradX2 = localRimSide > 0 ? "0" : "1";
+  const rimAccent = interpolateColors(
+    0.35,
+    [0, 1],
+    [visualStyle.chrome.cardAccentColor(pal), light.color],
+  );
+  const rimOpacity = clamp01(
+    (isShadowSilhouette ? 0.65 : light.dir === "back" ? 0.36 : 0.25) *
+      light.intensity *
+      (faceLight ? 0.72 : 1),
+  );
+  const castStdDev = isPaperCutout || isWoodcutCarved ? 0.4 : shadowGeo.castBlur;
+  const castDx = isPaperCutout || isWoodcutCarved ? light.castX * 5 : shadowGeo.castDx;
+  const castDy = isPaperCutout || isWoodcutCarved ? 5 : shadowGeo.castDy;
   const paperLayerFilter = isPaperCutout
-    ? { filter: "drop-shadow(2px 3px 0 rgba(30,20,10,0.16))" }
+    ? { filter: `url(#paper-layer-${uid})` }
     : undefined;
   const shoeFill = isShadowSilhouette
     ? interpolateColors(0.82, [0, 1], [pal.wood, silhouetteAnchor])
@@ -4062,13 +4179,45 @@ export const Puppet: React.FC<Props> = ({
       ? "staff"
       : "none";
 
+  const contactWidthMul =
+    faintProgress > 0.5
+      ? 1.55
+      : prostrateProgress > 0.5
+        ? 1.35
+        : sitPrayProgress > 0.5
+          ? 1.25
+          : 1;
+
   return (
     <g
-      transform={`translate(${x} ${effectiveY + floatY}) scale(${flip ? -effectiveScale : effectiveScale} ${effectiveScale})`}
+      transform={`translate(${x} ${effectiveY + floatY}) scale(${effectiveScale})`}
       opacity={visible}
     >
       <defs>
-        <linearGradient id={`robe-${uid}`} x1="0" y1="0" x2="1" y2="0.35">
+        <filter id={`puppet-contact-blur-${uid}`} x="-40%" y="-80%" width="180%" height="260%">
+          <feGaussianBlur stdDeviation={shadowGeo.contactBlur.toFixed(2)} />
+        </filter>
+        <filter id={`puppet-cast-${uid}`} x="-35%" y="-25%" width="170%" height="150%">
+          <feDropShadow
+            dx={castDx.toFixed(2)}
+            dy={castDy.toFixed(2)}
+            stdDeviation={castStdDev.toFixed(2)}
+            floodColor={light.shadowColor}
+            floodOpacity={shadowGeo.castOpacity.toFixed(3)}
+          />
+        </filter>
+        {isPaperCutout && (
+          <filter id={`paper-layer-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow
+              dx={(light.castX * 2.5).toFixed(2)}
+              dy="3"
+              stdDeviation="0.4"
+              floodColor={light.shadowColor}
+              floodOpacity="0.18"
+            />
+          </filter>
+        )}
+        <linearGradient id={`robe-${uid}`} x1={gradX1} y1="0" x2={gradX2} y2="0.35">
           {isWoodcutCarved ? (
             <>
               <stop offset="0%" stopColor={robeLight} />
@@ -4084,7 +4233,7 @@ export const Puppet: React.FC<Props> = ({
             </>
           )}
         </linearGradient>
-        <linearGradient id={`cloak-${uid}`} x1="0" y1="0" x2="1" y2="0.6">
+        <linearGradient id={`cloak-${uid}`} x1={gradX1} y1="0" x2={gradX2} y2="0.6">
           {isWoodcutCarved ? (
             <>
               <stop offset="0%" stopColor={cloakLight} />
@@ -4104,7 +4253,7 @@ export const Puppet: React.FC<Props> = ({
           <stop offset="0%" stopColor={skinLight} />
           <stop offset="100%" stopColor={baseSkin} />
         </radialGradient>
-        <linearGradient id={`wrap-${uid}`} x1="0" y1="0" x2="1" y2="0.8">
+        <linearGradient id={`wrap-${uid}`} x1={gradX1} y1="0" x2={gradX2} y2="0.8">
           {isWoodcutCarved ? (
             <>
               <stop offset="0%" stopColor={wrapLight} />
@@ -4120,7 +4269,7 @@ export const Puppet: React.FC<Props> = ({
             </>
           )}
         </linearGradient>
-        <linearGradient id={`sash-${uid}`} x1="0" y1="0" x2="1" y2="0.5">
+        <linearGradient id={`sash-${uid}`} x1={gradX1} y1="0" x2={gradX2} y2="0.5">
           {isWoodcutCarved ? (
             <>
               <stop offset="0%" stopColor={sashLight} />
@@ -4164,11 +4313,32 @@ export const Puppet: React.FC<Props> = ({
         </radialGradient>
       </defs>
 
-      {faintProgress > 0.01 && (
+      {!floating && (
+        <ellipse
+          cx={shadowGeo.contactOffsetX}
+          cy={shadowGeo.contactOffsetY}
+          rx={shadowGeo.contactRx * contactWidthMul}
+          ry={shadowGeo.contactRy}
+          fill={light.shadowColor}
+          opacity={shadowGeo.contactOpacity}
+          filter={`url(#puppet-contact-blur-${uid})`}
+        />
+      )}
+
+      {prostrateProgress < 0.99 && faintProgress < 0.99 && sitPrayProgress < 0.99 && wings && (
         <g
-          opacity={faintProgress}
-          style={puppetDropShadowFilter ? { filter: puppetDropShadowFilter } : undefined}
+          transform={flip ? "scale(-1 1)" : undefined}
+          opacity={(1 - prostrateProgress) * (1 - faintProgress) * (1 - sitPrayProgress)}
         >
+          <AngelWings pal={pal} uid={uid} t={t} />
+        </g>
+      )}
+
+      <g filter={`url(#puppet-cast-${uid})`}>
+      <g transform={flip ? "scale(-1 1)" : undefined}>
+
+      {faintProgress > 0.01 && (
+        <g opacity={faintProgress}>
           <FaintedPuppet
             pal={styledPal}
             robeFill={robeFill}
@@ -4188,7 +4358,6 @@ export const Puppet: React.FC<Props> = ({
         <g
           opacity={prostrateProgress * (1 - faintProgress)}
           transform={`scale(${poseStyleScaleX} ${poseStyleScaleY})`}
-          style={puppetDropShadowFilter ? { filter: puppetDropShadowFilter } : undefined}
         >
           <ProstratingPuppet
             pal={styledPal}
@@ -4214,7 +4383,6 @@ export const Puppet: React.FC<Props> = ({
         <g
           opacity={sitPrayProgress * (1 - faintProgress) * (1 - prostrateProgress)}
           transform={`scale(${poseStyleScaleX} ${poseStyleScaleY})`}
-          style={puppetDropShadowFilter ? { filter: puppetDropShadowFilter } : undefined}
         >
           <SeatedPrayingPuppet
             pal={styledPal}
@@ -4239,28 +4407,7 @@ export const Puppet: React.FC<Props> = ({
 
       {prostrateProgress < 0.99 && faintProgress < 0.99 && sitPrayProgress < 0.99 && (
         <g opacity={(1 - prostrateProgress) * (1 - faintProgress) * (1 - sitPrayProgress)}>
-          {wings && <AngelWings pal={pal} uid={uid} t={t} />}
-          {!floating && (
-            <ellipse
-              cx={isWoodcutCarved ? "5" : "0"}
-              cy="10"
-              rx={isMiniatureFolio ? "52" : "58"}
-              ry="12"
-              fill={isWoodcutCarved ? pal.ink : "#3b2a12"}
-              opacity={isWoodcutCarved ? "0.22" : "0.14"}
-            />
-          )}
-      {isKneel && !floating && (
-        <ellipse
-          cx="0"
-          cy={12 + kneelDropY}
-          rx={62}
-          ry={12}
-          fill="#3b2a12"
-          opacity={0.16 * kneelStep}
-        />
-      )}
-      <g style={puppetDropShadowFilter ? { filter: puppetDropShadowFilter } : undefined}>
+      <g>
         <g
           transform={`translate(${shift} ${-lift}) rotate(${lean}) scale(${kneelSpread * styleScaleX} ${kneelSquash * styleScaleY}) scale(1 ${1 + breathe})`}
         >
@@ -4298,38 +4445,66 @@ export const Puppet: React.FC<Props> = ({
           />
           {!isWoodcutCarved && (
             <path
-              d="M0 -160 C6 -140 10 -120 24 -100 C34 -60 44 -20 50 12 Q25 24 0 24 Z"
+              d={
+                localRimSide > 0.15
+                  ? "M0 -160 C-6 -140 -10 -120 -24 -100 C-34 -60 -36 -20 -38 14 Q-18 20 0 20 Z"
+                  : "M0 -160 C6 -140 10 -120 24 -100 C34 -60 44 -20 50 12 Q25 24 0 24 Z"
+              }
               fill={shade}
               opacity={isPaperCutout ? "0.14" : "0.35"}
             />
           )}
+          {/* Directional rim highlight on the actor's leading edge facing the light */}
+          {rimOpacity > 0.01 && (
+            <g
+              fill="none"
+              stroke={rimAccent}
+              strokeWidth={sw(isShadowSilhouette ? 2.4 : 1.9)}
+              strokeLinecap="round"
+              opacity={rimOpacity}
+            >
+              {localRimSide > 0.15 && (
+                <>
+                  <path d="M26 -158 C31 -140 33 -118 29 -100 C35 -60 41 -20 43 13" />
+                  <path d="M28 -158 C39 -138 44 -112 42 -86" />
+                </>
+              )}
+              {localRimSide < -0.15 && (
+                <>
+                  <path d="M-27 -158 C-29 -140 -29 -118 -25 -100 C-31 -60 -35 -20 -37 13" />
+                  <path d="M-28 -158 C-39 -138 -44 -112 -42 -86" />
+                </>
+              )}
+              {Math.abs(localRimSide) <= 0.15 && (
+                <>
+                  <path d="M-26 -158 Q0 -164 26 -158" />
+                  {light.dir === "back" && (
+                    <>
+                      <path
+                        d="M-27 -158 C-29 -140 -29 -118 -25 -100 C-31 -60 -35 -20 -37 13"
+                        opacity={0.7}
+                      />
+                      <path
+                        d="M26 -158 C31 -140 33 -118 29 -100 C35 -60 41 -20 43 13"
+                        opacity={0.7}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+            </g>
+          )}
           {!suppressGloss && (
             <path
-              d="M-27 -150 C-32 -120 -34 -80 -32 -46"
+              d={
+                localRimSide > 0.15
+                  ? "M25 -150 C30 -120 32 -80 30 -46"
+                  : "M-27 -150 C-32 -120 -34 -80 -32 -46"
+              }
               fill="none"
-              stroke="#ffffff"
-              strokeWidth={7}
-              opacity="0.12"
-              strokeLinecap="round"
-            />
-          )}
-          {isShadowSilhouette && (
-            <path
-              d="M26 -158 C31 -140 33 -118 29 -100 C35 -60 41 -20 43 13"
-              fill="none"
-              stroke={visualStyle.ink.highlightTint}
-              strokeWidth={2.4}
-              opacity={0.78}
-              strokeLinecap="round"
-            />
-          )}
-          {isPaperCutout && (
-            <path
-              d="M-27 -156 C-29 -138 -29 -118 -25 -100 C-31 -60 -35 -20 -37 12"
-              fill="none"
-              stroke={visualStyle.ink.highlightTint}
-              strokeWidth={1.8}
-              opacity={0.32}
+              stroke={light.rimColor}
+              strokeWidth={6}
+              opacity="0.11"
               strokeLinecap="round"
             />
           )}
@@ -5280,6 +5455,22 @@ export const Puppet: React.FC<Props> = ({
                 />
               </>
             )}
+            {rimOpacity > 0.01 && (
+              <path
+                d={
+                  localRimSide > 0.15
+                    ? "M7 -19 C15 -13 18 -4 16 7"
+                    : localRimSide < -0.15
+                      ? "M-7 -19 C-15 -13 -18 -4 -16 7"
+                      : "M-12 -18 Q0 -24 12 -18"
+                }
+                fill="none"
+                stroke={rimAccent}
+                strokeWidth={sw(1.6)}
+                strokeLinecap="round"
+                opacity={rimOpacity * 0.85}
+              />
+            )}
           </g>
         )}
       </g>
@@ -5288,6 +5479,8 @@ export const Puppet: React.FC<Props> = ({
       </g>
         </g>
       )}
+      </g>
+      </g>
     </g>
   );
 };
