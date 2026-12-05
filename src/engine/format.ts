@@ -133,7 +133,7 @@ export const isValidBiomeKind = (value: unknown): value is BiomeKind =>
 const BIOME_RULES: ReadonlyArray<{ biome: BiomeKind; pattern: RegExp }> = [
   {
     biome: "cave",
-    pattern: /\b(cave|hira)\b/i,
+    pattern: /\b(cave|hira|ashab-kahf|prison)\b/i,
   },
   {
     biome: "sea",
@@ -141,11 +141,11 @@ const BIOME_RULES: ReadonlyArray<{ biome: BiomeKind; pattern: RegExp }> = [
   },
   {
     biome: "oasis",
-    pattern: /(garden|oasis|palm|luqman|good-tree|ibrahim-tree|date-harvest|olive|jannah|vineyard|wheat|harvest)/i,
+    pattern: /(garden|oasis|palm|luqman|good-tree|ibrahim-tree|date-harvest|olive|jannah|vineyard|wheat|harvest|madyan|marib)/i,
   },
   {
     biome: "court",
-    pattern: /(court|palace|throne|sheba|pharaoh|babylon|solomon|banquet|sun-temple|moon-temple|council-plaza|temple|marble|souq|bazaar|madinah-courtyard|masjid|mihrab|library|wisdom)/i,
+    pattern: /(court|palace|throne|sheba|pharaoh|babylon|solomon|banquet|sun-temple|moon-temple|council-plaza|temple|marble|souq|bazaar|madinah-courtyard|masjid|mihrab|library|wisdom|aqsa|granary)/i,
   },
   {
     biome: "cosmic",
@@ -169,7 +169,7 @@ const BIOME_RULES: ReadonlyArray<{ biome: BiomeKind; pattern: RegExp }> = [
   },
   {
     biome: "desert",
-    pattern: /(duha|desert|sinai|thamud|caravan|well|sandstorm|aad|canaan|wilderness|bone-valley|famine|plain|ruins|fire|furnace|hijazi|kaaba|camp)/i,
+    pattern: /(duha|desert|sinai|thamud|caravan|well|sandstorm|aad|canaan|wilderness|bone-valley|famine|plain|ruins|fire|furnace|hijazi|kaaba|camp|barren-cracked-earth)/i,
   },
   {
     biome: "cave",

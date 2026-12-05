@@ -113,6 +113,13 @@ const SCENE_LIGHT_HINTS: Record<string, LightConfig> = {
   "harvest-wheat-field": { dir: "right", elevation: 44, warmth: 0.86, intensity: 0.86 },
   "night-desert-camp": { dir: "right", elevation: 24, warmth: 0.36, intensity: 0.74 },
   "ancient-harbor-quayside": { dir: "right", elevation: 46, warmth: 0.76, intensity: 0.84 },
+  "ashab-kahf-sun-arc": { dir: "right", elevation: 32, warmth: 0.72, intensity: 0.82 },
+  "barren-cracked-earth": { dir: "right", elevation: 52, warmth: 0.84, intensity: 0.86 },
+  "al-aqsa-jerusalem-dawn": { dir: "right", elevation: 26, warmth: 0.78, intensity: 0.84 },
+  "madyan-watering-well": { dir: "right", elevation: 54, warmth: 0.84, intensity: 0.86 },
+  "egypt-prison-beam": { dir: "right", elevation: 38, warmth: 0.68, intensity: 0.82 },
+  "yusuf-egypt-granary": { dir: "right", elevation: 46, warmth: 0.82, intensity: 0.85 },
+  "yemen-marib-dam": { dir: "right", elevation: 48, warmth: 0.8, intensity: 0.84 },
 };
 
 /**

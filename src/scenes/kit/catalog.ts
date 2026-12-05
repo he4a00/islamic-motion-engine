@@ -713,6 +713,55 @@ export const ASSET_CATALOG: readonly AssetCatalogEntry[] = [
     era: "universal",
     tags: ["sirat", "bridge", "hereafter", "light", "crossing"],
   },
+  {
+    kind: "ashab-kahf-sun-arc",
+    type: "set",
+    biome: "cave",
+    era: "pre-islamic",
+    tags: ["kahf", "cave", "sleepers", "sunbeam", "sanctuary", "pre-islamic"],
+  },
+  {
+    kind: "barren-cracked-earth",
+    type: "set",
+    biome: "desert",
+    era: "universal",
+    tags: ["earth", "rain", "revival", "garden", "parable", "drought", "meadow"],
+  },
+  {
+    kind: "al-aqsa-jerusalem-dawn",
+    type: "set",
+    biome: "court",
+    era: "classical",
+    tags: ["aqsa", "jerusalem", "quds", "dome", "dawn", "sanctuary", "olive"],
+  },
+  {
+    kind: "madyan-watering-well",
+    type: "set",
+    biome: "oasis",
+    era: "pre-islamic",
+    tags: ["madyan", "musa", "well", "water", "oasis", "desert", "pre-islamic"],
+  },
+  {
+    kind: "egypt-prison-beam",
+    type: "set",
+    biome: "cave",
+    era: "pre-islamic",
+    tags: ["yusuf", "egypt", "prison", "beam", "limestone", "pre-islamic"],
+  },
+  {
+    kind: "yusuf-egypt-granary",
+    type: "set",
+    biome: "court",
+    era: "pre-islamic",
+    tags: ["yusuf", "egypt", "granary", "wheat", "harvest", "storehouse", "pre-islamic"],
+  },
+  {
+    kind: "yemen-marib-dam",
+    type: "set",
+    biome: "oasis",
+    era: "pre-islamic",
+    tags: ["saba", "marib", "yemen", "dam", "two-gardens", "oasis", "pre-islamic"],
+  },
 
   /* --------------------------------------------------------------------------
    * Core Reusable Props

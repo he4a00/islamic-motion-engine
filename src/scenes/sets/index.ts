@@ -243,6 +243,13 @@ import { VineyardTwoGardensSet } from "./vineyard-two-gardens";
 import { HarvestWheatFieldSet } from "./harvest-wheat-field";
 import { NightDesertCampSet } from "./night-desert-camp";
 import { AncientHarborQuaysideSet } from "./ancient-harbor-quayside";
+import { AshabKahfSunArcSet } from "./ashab-kahf-sun-arc";
+import { BarrenCrackedEarthSet } from "./barren-cracked-earth";
+import { AlAqsaJerusalemDawnSet } from "./al-aqsa-jerusalem-dawn";
+import { MadyanWateringWellSet } from "./madyan-watering-well";
+import { EgyptPrisonBeamSet } from "./egypt-prison-beam";
+import { YusufEgyptGranarySet } from "./yusuf-egypt-granary";
+import { YemenMaribDamSet } from "./yemen-marib-dam";
 
 export const SCENE_SETS: Record<string, FC<SceneSetProps>> = {
   garden: GardenSet,
@@ -484,6 +491,13 @@ export const SCENE_SETS: Record<string, FC<SceneSetProps>> = {
   "harvest-wheat-field": HarvestWheatFieldSet,
   "night-desert-camp": NightDesertCampSet,
   "ancient-harbor-quayside": AncientHarborQuaysideSet,
+  "ashab-kahf-sun-arc": AshabKahfSunArcSet,
+  "barren-cracked-earth": BarrenCrackedEarthSet,
+  "al-aqsa-jerusalem-dawn": AlAqsaJerusalemDawnSet,
+  "madyan-watering-well": MadyanWateringWellSet,
+  "egypt-prison-beam": EgyptPrisonBeamSet,
+  "yusuf-egypt-granary": YusufEgyptGranarySet,
+  "yemen-marib-dam": YemenMaribDamSet,
 };
 
 export const sceneSetFor = (id: string): FC<SceneSetProps> =>
