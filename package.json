@@ -55,6 +55,7 @@
     "styles": "node scripts/cli.mjs styles",
     "assets": "node scripts/cli.mjs assets",
     "showcase": "node scripts/showcase-assets.mjs",
+    "showcase:v2": "node scripts/showcase-assets.mjs --comp ExpansionShowcaseV2 --out out/expansion-showcase-v2",
     "new-asset": "node scripts/cli.mjs new-asset",
     "compare": "node scripts/cli.mjs compare",
     "cli": "node scripts/cli.mjs",

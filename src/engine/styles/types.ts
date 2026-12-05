@@ -12,7 +12,10 @@ export type StyleId =
   | "minimal-calligraphy"
   | "ottoman-iznik"
   | "oceanic-ink"
-  | "saharan-gold";
+  | "saharan-gold"
+  | "mamluk-brass"
+  | "persian-lapis"
+  | "damascus-stone";
 
 export type PuppetStyleId =
   | "storybook"

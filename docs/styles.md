@@ -1,8 +1,8 @@
 # Selectable Visual Styles, Puppet Styles & Era Wardrobes
 
-Islamic Motion Engine supports eleven built-in visual styles, five independent puppet rendering styles, and twelve era-authentic wardrobe presets. Visual styles are defined in `src/engine/styles/presets.ts`, puppet styles are exposed via `VisualStyleProvider` (`src/engine/styles/context.tsx`), and wardrobes are defined in `src/scenes/puppets/wardrobes.ts`.
+Islamic Motion Engine supports fourteen built-in visual styles, five independent puppet rendering styles, and sixteen era-authentic wardrobe presets. Visual styles are defined in `src/engine/styles/presets.ts`, puppet styles are exposed via `VisualStyleProvider` (`src/engine/styles/context.tsx`), and wardrobes are defined in `src/scenes/puppets/wardrobes.ts`.
 
-## Built-In Visual Style Presets (11)
+## Built-In Visual Style Presets (14)
 
 | Style ID | Default Puppet Style | Mood & Surface | Typography & Chrome | Best For |
 |---|---|---|---|---|
@@ -17,6 +17,9 @@ Islamic Motion Engine supports eleven built-in visual styles, five independent p
 | `ottoman-iznik` | `miniature-folio` | Cobalt-and-turquoise Iznik glazes over ivory quartz tilework | Horseshoe-arch divider, double-rule frame, mosaic-tile bubbles | Classical scholarly tales, coastal voyages, tiled architecture |
 | `oceanic-ink` | `shadow-silhouette` | Deep maritime indigo ink washes, seafoam rim highlights, dark grain | Soft-mist divider, double-rule frame, dark frosted lower card and bubbles | Night oceans, Prophet Yunus, Musa sea narratives, cosmic balance |
 | `saharan-gold` | `storybook` | Sun-drenched Sahara amber (`#f7ecd2`), burnished bronze trim, warm vellum | Gilded-arch divider, brackets frame, stone fresco plaque bubbles | Desert caravans, Hijazi courtyards, golden-hour prophetic counsel |
+| `mamluk-brass` | `miniature-folio` | Damascus bronze and deep obsidian-slate, hammered gold highlights | Gilded-arch divider, double-rule frame, dark frosted bubbles & dark bronze card | Night desert reflections, Masjid lamps, Mamluk historical tales |
+| `persian-lapis` | `miniature-folio` | Rich ultramarine lapis lazuli skies, turquoise tile accents, cream vellum | Gilded-arch divider, double-rule frame, cartouche bubbles | Oasis springs, coastal voyages, royal counsel, manuscript tales |
+| `damascus-stone` | `paper-cutout` | Levantine ablaq alternating limestone and basalt tones, muted olive-ochre | Clean-rule divider, brackets frame, fresco plaque bubbles | Classical libraries, hillside stone villages, quiet historical scenes |
 
 ## Independent Puppet Rendering Styles (5)
 
@@ -30,7 +33,7 @@ Every visual style sets a matching default `puppetStyle`, which you can override
 | `woodcut-carved` | Heavy carved ink outlines, crisp flat two-tone relief fills, and graphic shadow hatching |
 | `paper-cutout` | Layered paper-diorama offset drop shadows with crisp matte cardstock edges |
 
-## Era-Authentic Wardrobe Presets (12)
+## Era-Authentic Wardrobe Presets (16)
 
 Set `wardrobe` on any `ActorDef` or per-beat `ActorCue` (`src/scenes/puppets/wardrobes.ts`) to apply historically grounded robe, sash, wrap, headwear, and archetype defaults (explicit actor color fields still override preset values):
 
@@ -46,6 +49,10 @@ Set `wardrobe` on any `ActorDef` or per-beat `ActorCue` (`src/scenes/puppets/war
 - `andalusian` — Classical Cordoban emerald-teal outer robe with saffron brocade sash and crisp ivory turban
 - `sabaean` — Ancient South Arabian terracotta-bronze mantle with lapis sash and cream woven head wrap
 - `ascetic` — Humble undyed camel-wool garment with simple knotted umber cord and hooded travel cloak
+- `mamluk` — Cairene layered wool qaba robe in deep slate-teal with wide bronze brocade waistband
+- `ottoman` — Classical Anatolian garnet kaftan coat with burnished gold trim and tall scholarly turban
+- `maghrebi` — North African cream wool burnous cloak over indigo tunic with woven Fez-earth belt
+- `khorasani` — Eastern Persian lapis-indigo outer mantle with saffron-ochre silk sash and folded cap wrap
 
 ## Selecting Styles, Puppet Styles & Formats
 

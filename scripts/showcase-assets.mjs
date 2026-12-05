@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Renders the 12-frame ExpansionShowcase composition at phone width and stitches
- * horizontal strips plus a 4x3 contact sheet via FFmpeg.
+ * Renders an asset/expansion showcase composition at phone width and stitches
+ * 4-column horizontal rows plus a full contact sheet via FFmpeg.
  *
  * Usage:
- *   node scripts/showcase-assets.mjs [--scale 0.5] [--out out/expansion-showcase]
+ *   node scripts/showcase-assets.mjs [--comp ExpansionShowcase] [--scale 0.5] [--out out/expansion-showcase]
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -18,12 +18,17 @@ import {
 import { getFfmpegBinaries, parseArgs } from "./lib/pipeline-utils.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-const outDir = path.resolve(args.out ?? "out/expansion-showcase");
+const compId = args.comp ?? "ExpansionShowcase";
+const defaultOut =
+  compId === "ExpansionShowcaseV2"
+    ? "out/expansion-showcase-v2"
+    : "out/expansion-showcase";
+const outDir = path.resolve(args.out ?? defaultOut);
 const scale = Number(args.scale ?? 0.5);
 
 fs.mkdirSync(outDir, { recursive: true });
 
-console.log("Bundling project once for ExpansionShowcase...");
+console.log(`Bundling project once for ${compId}...`);
 const serveUrl = await bundle({
   entryPoint: path.resolve("src/index.ts"),
   webpackOverride: (config) => config,
@@ -35,13 +40,13 @@ const rendered = [];
 try {
   const composition = await selectComposition({
     serveUrl,
-    id: "ExpansionShowcase",
+    id: compId,
     puppeteerInstance: browser,
   });
 
   const total = composition.durationInFrames;
   console.log(
-    `Rendering ${total} ExpansionShowcase frames (${composition.width}x${composition.height}, scale ${scale})...`,
+    `Rendering ${total} ${compId} frames (${composition.width}x${composition.height}, scale ${scale})...`,
   );
 
   for (let frame = 0; frame < total; frame++) {
@@ -84,14 +89,38 @@ const runFfmpeg = (inputs, filterComplex, outPath) => {
   }
 };
 
-const row1 = path.join(outDir, "sets-row-1.png");
-const row2 = path.join(outDir, "sets-row-2.png");
-const row3 = path.join(outDir, "assets-row-3.png");
+const cols = 4;
+const rowPaths = [];
+for (let r = 0; r * cols < rendered.length; r++) {
+  const slice = rendered.slice(r * cols, (r + 1) * cols);
+  const rowFileName =
+    compId === "ExpansionShowcase"
+      ? r === 0
+        ? "sets-row-1.png"
+        : r === 1
+          ? "sets-row-2.png"
+          : r === 2
+            ? "assets-row-3.png"
+            : `row-${r + 1}.png`
+      : `row-${r + 1}.png`;
+  const rowPath = path.join(outDir, rowFileName);
+  if (slice.length === 1) {
+    fs.copyFileSync(slice[0], rowPath);
+  } else {
+    const inputsFilter = slice.map((_, idx) => `[${idx}:v]`).join("");
+    runFfmpeg(slice, `${inputsFilter}hstack=inputs=${slice.length}[outv]`, rowPath);
+  }
+  rowPaths.push(rowPath);
+}
+
 const contactSheet = path.join(outDir, "contact-sheet.png");
+if (rowPaths.length === 1) {
+  fs.copyFileSync(rowPaths[0], contactSheet);
+} else {
+  const rowsFilter = rowPaths.map((_, idx) => `[${idx}:v]`).join("");
+  runFfmpeg(rowPaths, `${rowsFilter}vstack=inputs=${rowPaths.length}[outv]`, contactSheet);
+}
 
-runFfmpeg(rendered.slice(0, 4), "[0:v][1:v][2:v][3:v]hstack=inputs=4[outv]", row1);
-runFfmpeg(rendered.slice(4, 8), "[0:v][1:v][2:v][3:v]hstack=inputs=4[outv]", row2);
-runFfmpeg(rendered.slice(8, 12), "[0:v][1:v][2:v][3:v]hstack=inputs=4[outv]", row3);
-runFfmpeg([row1, row2, row3], "[0:v][1:v][2:v]vstack=inputs=3[outv]", contactSheet);
-
-console.log(`\nShowcase complete:\n  - ${row1}\n  - ${row2}\n  - ${row3}\n  - ${contactSheet}`);
+console.log(
+  `\nShowcase complete:\n${rowPaths.map((p) => `  - ${p}`).join("\n")}\n  - ${contactSheet}`,
+);

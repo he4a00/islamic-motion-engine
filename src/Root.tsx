@@ -9,6 +9,7 @@ import {
 import { FPS, HEIGHT, WIDTH } from "./engine/theme";
 import { AssetShowcase } from "./showcase/AssetShowcase";
 import { ExpansionShowcase } from "./showcase/ExpansionShowcase";
+import { ExpansionShowcaseV2 } from "./showcase/ExpansionShowcaseV2";
 import { STORIES } from "./stories";
 
 export const RemotionRoot: React.FC = () => {
@@ -26,6 +27,14 @@ export const RemotionRoot: React.FC = () => {
         id="ExpansionShowcase"
         component={ExpansionShowcase}
         durationInFrames={12}
+        fps={FPS}
+        width={WIDTH}
+        height={HEIGHT}
+      />
+      <Composition
+        id="ExpansionShowcaseV2"
+        component={ExpansionShowcaseV2}
+        durationInFrames={16}
         fps={FPS}
         width={WIDTH}
         height={HEIGHT}

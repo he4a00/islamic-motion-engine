@@ -50,11 +50,11 @@ All motion on puppets is a pure deterministic function of `frame` and a seeded p
 
 ## 2D. Expanded Primitives, WeatherRig, Flagship Sets & Framing
 
-- **Additional Kit Primitives (`src/scenes/kit/primitives.tsx`)**: Reuse `MountainRidge`, `OliveGroveTree`, `PapyrusReeds`, `MarketAwning`, `TorchBrazier`, `BirdFlock`, and depth-staggered faceless `CrowdBand` (`pilgrims`, `market`, `council`, `caravan`), all `pal.*`-tokenized, `mulberry32`-deterministic, and `useLight()`-aware.
-- **8 Flagship 5-Plane Sets (`src/scenes/sets/`)**: `jannah-rivers`, `cave-hira-dawn`, `ancient-souq-bazaar`, `madinah-courtyard`, `nile-reeds-dawn`, `olive-grove-hillside`, `mountain-caravan-pass`, and `mizan-scales-cosmos` — each implementing 5 parallax planes plus `pass="fg"`.
-- **WeatherRig FX (`src/scenes/kit/WeatherRig.tsx`)**: Configure `weather?: { kind: "none" | "rain" | "sandstorm" | "embers" | "valley-fog" | "noor-petals" | "dawn-rays"; intensity?: number; speed?: number; color?: string }` per beat or story direction.
-- **Framing & Foreground Depth Blur (`src/scenes/Stage.tsx`)**: Set `framing?: "none" | "flashback" | "parable" | "dream" | "manuscript-border"` and `fgBlur?: number` per beat or direction.
-- **Asset & Expansion Showcase CLI**: Run `npm run showcase` to render the 12-frame `ExpansionShowcase` contact sheet (`out/expansion-showcase/contact-sheet.png`) covering all 8 flagship sets, 8 new animated props, 4 new wardrobes, WeatherRig/Framing, and the 3 new visual styles.
+- **22 Reusable Kit Primitives (`src/scenes/kit/primitives.tsx`)**: Reuse `StoneArch`, `SandDunes`, `PalmCluster`, `VolumetricBeam`, `WaterRipple`, `CloudBank`, `LanternGlow`, `StarField`, `ArchitecturalWall`, `MountainRidge`, `OliveGroveTree`, `PapyrusReeds`, `MarketAwning`, `TorchBrazier`, `BirdFlock`, `CrowdBand`, `CypressTree`, `WheatField`, `VineTrellis`, `CrescentHorizon`, `StoneColonade`, and `CampfireGlow` — all `pal.*`-tokenized, `mulberry32`-deterministic, and `useLight()`-aware.
+- **18 Flagship 5-Plane Sets (`src/scenes/sets/`)**: `jannah-rivers`, `cave-hira-dawn`, `ancient-souq-bazaar`, `madinah-courtyard`, `nile-reeds-dawn`, `olive-grove-hillside`, `mountain-caravan-pass`, `mizan-scales-cosmos`, `masjid-mihrab-dawn`, `kaaba-valley-dawn`, `sinai-sacred-valley`, `desert-oasis-palms`, `ship-open-sea-storm`, `house-of-wisdom-library`, `vineyard-two-gardens`, `harvest-wheat-field`, `night-desert-camp`, and `ancient-harbor-quayside` — each implementing 5+ parallax planes plus `pass="fg"`.
+- **WeatherRig FX (`src/scenes/kit/WeatherRig.tsx`)**: Configure `weather?: { kind: "none" | "rain" | "sandstorm" | "embers" | "valley-fog" | "noor-petals" | "dawn-rays" | "snow" | "fireflies" | "sun-motes"; intensity?: number; speed?: number; color?: string }` per beat or story direction.
+- **Framing, Transitions & Foreground Depth Blur (`src/scenes/Stage.tsx`)**: Set `framing?: "none" | "flashback" | "parable" | "dream" | "manuscript-border"`, `fgBlur?: number`, and transitions including `archReveal`, `horizonWipe`, and `lanternIris`.
+- **Asset & Expansion Showcase CLI**: Run `npm run showcase` (Wave 1, 12 frames) or `npm run showcase:v2` (Wave 2, 16 frames) to render visual contact sheets under `out/`.
 
 ## 3. Motion, Camera & Multi-Format Discipline
 

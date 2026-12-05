@@ -61,6 +61,9 @@ export const STYLE_DEFAULT_LIGHTS: Record<StyleId, Required<LightConfig>> = {
   "ottoman-iznik": { dir: "right", elevation: 50, warmth: 0.7, intensity: 0.8 },
   "oceanic-ink": { dir: "top", elevation: 40, warmth: 0.24, intensity: 0.82 },
   "saharan-gold": { dir: "right", elevation: 42, warmth: 0.88, intensity: 0.84 },
+  "mamluk-brass": { dir: "left", elevation: 38, warmth: 0.78, intensity: 0.82 },
+  "persian-lapis": { dir: "right", elevation: 50, warmth: 0.68, intensity: 0.84 },
+  "damascus-stone": { dir: "right", elevation: 48, warmth: 0.62, intensity: 0.78 },
 };
 
 const SCENE_LIGHT_HINTS: Record<string, LightConfig> = {

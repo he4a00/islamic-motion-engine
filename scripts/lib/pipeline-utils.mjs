@@ -13,6 +13,9 @@ export const STYLE_IDS = [
   "ottoman-iznik",
   "oceanic-ink",
   "saharan-gold",
+  "mamluk-brass",
+  "persian-lapis",
+  "damascus-stone",
 ];
 
 export const PUPPET_STYLE_IDS = [
@@ -69,6 +72,12 @@ export const STYLE_DETAILS = {
     "Deep maritime indigo ink wash, seafoam highlights, dark luminous card",
   "saharan-gold":
     "Sun-drenched Sahara amber, burnished bronze, warm sand fresco card",
+  "mamluk-brass":
+    "Damascus bronze, deep obsidian-slate, hammered gold rim & dark bronze card",
+  "persian-lapis":
+    "Ultramarine lapis lazuli, turquoise accents, warm cream vellum folio",
+  "damascus-stone":
+    "Levantine ablaq limestone & basalt tones with muted olive-ochre plaques",
 };
 
 export const PUPPET_STYLE_DETAILS = {
