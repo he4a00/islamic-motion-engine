@@ -100,6 +100,16 @@ const SCENE_LIGHT_HINTS: Record<string, LightConfig> = {
   "olive-grove-hillside": { dir: "right", elevation: 44, warmth: 0.76, intensity: 0.84 },
   "mountain-caravan-pass": { dir: "left", elevation: 34, warmth: 0.68, intensity: 0.8 },
   "mizan-scales-cosmos": { dir: "top", elevation: 56, warmth: 0.44, intensity: 0.86 },
+  "masjid-mihrab-dawn": { dir: "right", elevation: 48, warmth: 0.8, intensity: 0.84 },
+  "kaaba-valley-dawn": { dir: "right", elevation: 32, warmth: 0.78, intensity: 0.85 },
+  "sinai-sacred-valley": { dir: "right", elevation: 26, warmth: 0.72, intensity: 0.78 },
+  "desert-oasis-palms": { dir: "right", elevation: 48, warmth: 0.82, intensity: 0.85 },
+  "ship-open-sea-storm": { dir: "top", elevation: 44, warmth: 0.2, intensity: 0.72 },
+  "house-of-wisdom-library": { dir: "right", elevation: 46, warmth: 0.76, intensity: 0.82 },
+  "vineyard-two-gardens": { dir: "right", elevation: 48, warmth: 0.8, intensity: 0.84 },
+  "harvest-wheat-field": { dir: "right", elevation: 44, warmth: 0.86, intensity: 0.86 },
+  "night-desert-camp": { dir: "right", elevation: 24, warmth: 0.36, intensity: 0.74 },
+  "ancient-harbor-quayside": { dir: "right", elevation: 46, warmth: 0.76, intensity: 0.84 },
 };
 
 /**

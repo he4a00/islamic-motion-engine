@@ -233,6 +233,16 @@ import { NileReedsDawnSet } from "./nile-reeds-dawn";
 import { OliveGroveHillsideSet } from "./olive-grove-hillside";
 import { MountainCaravanPassSet } from "./mountain-caravan-pass";
 import { MizanScalesCosmosSet } from "./mizan-scales-cosmos";
+import { MasjidMihrabDawnSet } from "./masjid-mihrab-dawn";
+import { KaabaValleyDawnSet } from "./kaaba-valley-dawn";
+import { SinaiSacredValleySet } from "./sinai-sacred-valley";
+import { DesertOasisPalmsSet } from "./desert-oasis-palms";
+import { ShipOpenSeaStormSet } from "./ship-open-sea-storm";
+import { HouseOfWisdomLibrarySet } from "./house-of-wisdom-library";
+import { VineyardTwoGardensSet } from "./vineyard-two-gardens";
+import { HarvestWheatFieldSet } from "./harvest-wheat-field";
+import { NightDesertCampSet } from "./night-desert-camp";
+import { AncientHarborQuaysideSet } from "./ancient-harbor-quayside";
 
 export const SCENE_SETS: Record<string, FC<SceneSetProps>> = {
   garden: GardenSet,
@@ -464,6 +474,16 @@ export const SCENE_SETS: Record<string, FC<SceneSetProps>> = {
   "olive-grove-hillside": OliveGroveHillsideSet,
   "mountain-caravan-pass": MountainCaravanPassSet,
   "mizan-scales-cosmos": MizanScalesCosmosSet,
+  "masjid-mihrab-dawn": MasjidMihrabDawnSet,
+  "kaaba-valley-dawn": KaabaValleyDawnSet,
+  "sinai-sacred-valley": SinaiSacredValleySet,
+  "desert-oasis-palms": DesertOasisPalmsSet,
+  "ship-open-sea-storm": ShipOpenSeaStormSet,
+  "house-of-wisdom-library": HouseOfWisdomLibrarySet,
+  "vineyard-two-gardens": VineyardTwoGardensSet,
+  "harvest-wheat-field": HarvestWheatFieldSet,
+  "night-desert-camp": NightDesertCampSet,
+  "ancient-harbor-quayside": AncientHarborQuaysideSet,
 };
 
 export const sceneSetFor = (id: string): FC<SceneSetProps> =>

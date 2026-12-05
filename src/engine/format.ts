@@ -137,15 +137,15 @@ const BIOME_RULES: ReadonlyArray<{ biome: BiomeKind; pattern: RegExp }> = [
   },
   {
     biome: "sea",
-    pattern: /(sea|ocean|deluge|whale|ship|shore|flood|ark|fleet|nile)/i,
+    pattern: /(sea|ocean|deluge|whale|ship|shore|flood|ark|fleet|nile|harbor|quay)/i,
   },
   {
     biome: "oasis",
-    pattern: /(garden|oasis|palm|luqman|good-tree|ibrahim-tree|date-harvest|olive|jannah)/i,
+    pattern: /(garden|oasis|palm|luqman|good-tree|ibrahim-tree|date-harvest|olive|jannah|vineyard|wheat|harvest)/i,
   },
   {
     biome: "court",
-    pattern: /(court|palace|throne|sheba|pharaoh|babylon|solomon|banquet|sun-temple|moon-temple|council-plaza|temple|marble|souq|bazaar|madinah-courtyard)/i,
+    pattern: /(court|palace|throne|sheba|pharaoh|babylon|solomon|banquet|sun-temple|moon-temple|council-plaza|temple|marble|souq|bazaar|madinah-courtyard|masjid|mihrab|library|wisdom)/i,
   },
   {
     biome: "cosmic",
@@ -157,7 +157,11 @@ const BIOME_RULES: ReadonlyArray<{ biome: BiomeKind; pattern: RegExp }> = [
   },
   {
     biome: "mountain",
-    pattern: /(mountain|mount-|canyon|ridge|crag|cliff|summit|steep-pass)/i,
+    pattern: /(mountain|mount-|canyon|ridge|crag|cliff|summit|steep-pass|sinai-sacred)/i,
+  },
+  {
+    biome: "desert",
+    pattern: /(kaaba|night-desert-camp)/i,
   },
   {
     biome: "night-city",
@@ -165,7 +169,7 @@ const BIOME_RULES: ReadonlyArray<{ biome: BiomeKind; pattern: RegExp }> = [
   },
   {
     biome: "desert",
-    pattern: /(duha|desert|sinai|thamud|caravan|well|sandstorm|aad|canaan|wilderness|bone-valley|famine|plain|ruins|fire|furnace|hijazi)/i,
+    pattern: /(duha|desert|sinai|thamud|caravan|well|sandstorm|aad|canaan|wilderness|bone-valley|famine|plain|ruins|fire|furnace|hijazi|kaaba|camp)/i,
   },
   {
     biome: "cave",
