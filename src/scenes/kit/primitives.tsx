@@ -1531,3 +1531,653 @@ export const ArchitecturalWall: React.FC<ArchitecturalWallProps> = ({
     </g>
   );
 };
+
+/* ============================================================================
+ * 10. MountainRidge — Parallax mountain ridges with LightRig lit/shaded facets
+ * ============================================================================ */
+
+export type MountainRidgeProps = {
+  pal: Palette;
+  y?: number;
+  height?: number;
+  layers?: number;
+  seed?: number;
+  opacity?: number;
+  snowCaps?: boolean;
+};
+
+export const MountainRidge: React.FC<MountainRidgeProps> = ({
+  pal,
+  y = 660,
+  height = 220,
+  layers = 3,
+  seed = 1103,
+  opacity = 1,
+  snowCaps = false,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const layerCount = Math.max(1, Math.min(4, Math.round(layers)));
+  const litLeft = light.rimSide < 0;
+
+  const ridges = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: layerCount }, (_, li) => {
+      const ratio = layerCount === 1 ? 1 : li / (layerCount - 1);
+      const peaks = 4 + (li % 3);
+      const baseY = y - (layerCount - 1 - li) * (height * 0.24);
+      const maxPeakH = height * (0.48 + ratio * 0.52);
+      const pts: { x: number; y: number }[] = [];
+      for (let i = 0; i <= peaks; i++) {
+        const px = -40 + (i / peaks) * 1160 + (i > 0 && i < peaks ? (rand() - 0.5) * 90 : 0);
+        const isValley = i % 2 === 0;
+        const py = isValley
+          ? baseY - maxPeakH * (0.15 + rand() * 0.18)
+          : baseY - maxPeakH * (0.65 + rand() * 0.35);
+        pts.push({ x: px, y: py });
+      }
+      return { li, ratio, baseY, pts };
+    });
+  }, [layerCount, y, height, seed]);
+
+  return (
+    <g opacity={opacity}>
+      <defs>
+        {ridges.map((r) => {
+          const baseCol = shade(pal.skyBottom, pal.groundDeep, 0.25 + r.ratio * 0.45);
+          const litCol = shade(baseCol, pal.paper, 0.22 + light.warmth * 0.14);
+          return (
+            <linearGradient
+              key={r.li}
+              id={`ridge-grad-${uid}-${r.li}`}
+              x1={litLeft ? "0" : "1"}
+              y1="0"
+              x2={litLeft ? "1" : "0"}
+              y2="0.8"
+            >
+              <stop offset="0%" stopColor={litCol} />
+              <stop offset="100%" stopColor={baseCol} />
+            </linearGradient>
+          );
+        })}
+      </defs>
+      {ridges.map((r) => {
+        const bottom = y + 180;
+        const d = [
+          `M -40 ${bottom}`,
+          ...r.pts.map((p) => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`),
+          `L 1120 ${bottom} Z`,
+        ].join(" ");
+        return (
+          <g key={r.li}>
+            <path
+              d={d}
+              fill={`url(#ridge-grad-${uid}-${r.li})`}
+              stroke={pal.ink}
+              strokeOpacity={0.28 + r.ratio * 0.25}
+              strokeWidth={1.6}
+              strokeLinejoin="round"
+            />
+            {r.pts.map((p, pi) => {
+              if (pi % 2 === 0 || pi === 0 || pi === r.pts.length - 1) return null;
+              const prev = r.pts[pi - 1];
+              const next = r.pts[pi + 1];
+              const shadePt = litLeft ? next : prev;
+              const ridgeLine = `M ${p.x.toFixed(1)} ${p.y.toFixed(1)} L ${((p.x + shadePt.x) * 0.5).toFixed(1)} ${(r.baseY - 12).toFixed(1)} L ${shadePt.x.toFixed(1)} ${shadePt.y.toFixed(1)} Z`;
+              return (
+                <g key={pi}>
+                  <path
+                    d={ridgeLine}
+                    fill={light.shadowColor}
+                    opacity={0.12 + r.ratio * 0.1}
+                  />
+                  {snowCaps && (
+                    <path
+                      d={`M ${(p.x - 16).toFixed(1)} ${(p.y + 18).toFixed(1)} L ${p.x.toFixed(1)} ${p.y.toFixed(1)} L ${(p.x + 18).toFixed(1)} ${(p.y + 20).toFixed(1)} Q ${p.x.toFixed(1)} ${(p.y + 14).toFixed(1)} ${(p.x - 16).toFixed(1)} ${(p.y + 18).toFixed(1)} Z`}
+                      fill={pal.cream}
+                      opacity={0.48}
+                    />
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 11. OliveGroveTree — Gnarled silver-green olive tree with swaying canopy
+ * ============================================================================ */
+
+export type OliveGroveTreeProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  scale?: number;
+  flip?: boolean;
+  wind?: number;
+  t?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const OliveGroveTree: React.FC<OliveGroveTreeProps> = ({
+  pal,
+  x = 540,
+  y = 860,
+  scale = 1,
+  flip = false,
+  wind = 0.25,
+  t = 0,
+  seed = 1201,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const shadowGeo = computeShadowGeometry(light);
+
+  const barkMain = shade(pal.groundDeep, pal.ink, 0.25);
+  const barkHighlight = shade(pal.ground, pal.paper, 0.35);
+  const foliageBase = pal.olive;
+  const foliageLit = shade(pal.olive, pal.cream, 0.32);
+  const foliageDark = shade(pal.olive, pal.ink, 0.38);
+
+  const clusters = useMemo(() => {
+    const rand = mulberry32(seed);
+    return [
+      { cx: -46, cy: -146, rx: 44, ry: 28, phase: rand() * 6 },
+      { cx: 42, cy: -140, rx: 42, ry: 26, phase: rand() * 6 },
+      { cx: -6, cy: -178, rx: 54, ry: 32, phase: rand() * 6 },
+      { cx: 16, cy: -158, rx: 38, ry: 24, phase: rand() * 6 },
+    ];
+  }, [seed]);
+
+  const sway = Math.sin(t * 1.45 + seed * 0.05) * (2.5 + wind * 7);
+  const scaleX = flip ? -scale : scale;
+  const localLitSign = (flip ? -1 : 1) * (light.rimSide >= 0 ? 1 : -1);
+
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      <defs>
+        <radialGradient id={`olive-canopy-${uid}`} cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stopColor={foliageLit} />
+          <stop offset="60%" stopColor={foliageBase} />
+          <stop offset="100%" stopColor={foliageDark} />
+        </radialGradient>
+      </defs>
+
+      <ellipse
+        cx={shadowGeo.contactOffsetX * scale * 1.4}
+        cy={6 * scale + shadowGeo.contactOffsetY * 0.25}
+        rx={76 * scale * (shadowGeo.contactRx / 40)}
+        ry={14 * scale}
+        fill={light.shadowColor}
+        opacity={Math.min(0.42, shadowGeo.contactOpacity * 0.72)}
+      />
+
+      <g transform={`scale(${scaleX} ${scale})`}>
+        {/* Gnarled twisted olive trunk */}
+        <path
+          d="M -18 0 C -14 -38, -22 -64, -10 -106 C -6 -122, -26 -134, -44 -144 L -34 -150 C -14 -138, -2 -124, -2 -106 C 6 -128, 22 -140, 38 -144 L 44 -136 C 24 -128, 12 -114, 12 -96 C 18 -60, 14 -30, 20 0 Z"
+          fill={barkMain}
+          stroke={pal.ink}
+          strokeWidth={2.4}
+          strokeLinejoin="round"
+        />
+        <path
+          d={`M ${localLitSign * 6} -6 C ${localLitSign * 5} -44, ${localLitSign * 8} -76, ${localLitSign * 4} -104`}
+          fill="none"
+          stroke={barkHighlight}
+          strokeWidth={2.6}
+          opacity={0.45}
+          strokeLinecap="round"
+        />
+
+        {/* Multi-tier silver-green olive foliage clusters */}
+        <g transform={`translate(${sway * 0.45} 0) rotate(${sway * 0.22} 0 -145)`}>
+          {clusters.map((c, idx) => (
+            <g key={idx}>
+              <ellipse
+                cx={c.cx + Math.sin(t * 1.6 + c.phase) * (1.2 + wind * 2)}
+                cy={c.cy}
+                rx={c.rx}
+                ry={c.ry}
+                fill={`url(#olive-canopy-${uid})`}
+                stroke={pal.ink}
+                strokeWidth={2}
+              />
+              <path
+                d={`M ${c.cx - c.rx * 0.55} ${c.cy - 4} Q ${c.cx} ${c.cy - c.ry * 0.72} ${c.cx + c.rx * 0.55} ${c.cy - 2}`}
+                fill="none"
+                stroke={foliageLit}
+                strokeWidth={2.2}
+                opacity={0.48}
+                strokeLinecap="round"
+              />
+            </g>
+          ))}
+        </g>
+      </g>
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 12. PapyrusReeds — Nile riverbank swaying reeds with feathered umbels
+ * ============================================================================ */
+
+export type PapyrusReedsProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  width?: number;
+  count?: number;
+  height?: number;
+  wind?: number;
+  t?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const PapyrusReeds: React.FC<PapyrusReedsProps> = ({
+  pal,
+  x = 220,
+  y = 890,
+  width = 160,
+  count = 9,
+  height = 175,
+  wind = 0.35,
+  t = 0,
+  seed = 1307,
+  opacity = 1,
+}) => {
+  const light = useLight();
+  const stalkColor = shade(pal.olive, pal.ink, 0.28);
+  const umbelColor = shade(pal.olive, pal.saffron, 0.3);
+
+  const stalks = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: count }, (_, idx) => {
+      const frac = count <= 1 ? 0.5 : idx / (count - 1);
+      return {
+        dx: (frac - 0.5) * width + (rand() - 0.5) * 14,
+        h: height * (0.65 + rand() * 0.45),
+        lean: (rand() - 0.5) * 26 + light.castX * 6,
+        phase: rand() * Math.PI * 2,
+        headR: 15 + rand() * 9,
+      };
+    });
+  }, [count, width, height, seed, light.castX]);
+
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      {stalks.map((s, idx) => {
+        const sway = Math.sin(t * 1.9 + s.phase) * (5 + wind * 14);
+        const topX = s.dx + s.lean + sway;
+        const topY = -s.h;
+        return (
+          <g key={idx}>
+            <path
+              d={`M ${s.dx} 0 Q ${s.dx + (s.lean + sway) * 0.45} ${-s.h * 0.55} ${topX} ${topY}`}
+              fill="none"
+              stroke={stalkColor}
+              strokeWidth={3.2}
+              strokeLinecap="round"
+            />
+            {[-2.4, -1.5, -0.7, 0, 0.7, 1.5, 2.4].map((ang, fIdx) => {
+              const fx = topX + Math.sin(ang) * s.headR;
+              const fy = topY - Math.cos(ang * 0.55) * s.headR * 0.85;
+              return (
+                <line
+                  key={fIdx}
+                  x1={topX}
+                  y1={topY + 2}
+                  x2={fx}
+                  y2={fy}
+                  stroke={umbelColor}
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  opacity={0.85}
+                />
+              );
+            })}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 13. MarketAwning — Woven souq canopy with LightRig shadow & wind billow
+ * ============================================================================ */
+
+export type MarketAwningProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  stripes?: number;
+  wind?: number;
+  t?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const MarketAwning: React.FC<MarketAwningProps> = ({
+  pal,
+  x = 540,
+  y = 660,
+  width = 210,
+  height = 76,
+  stripes = 6,
+  wind = 0.3,
+  t = 0,
+  seed = 1409,
+  opacity = 1,
+}) => {
+  const light = useLight();
+  const halfW = width * 0.5;
+  const flutter = Math.sin(t * 2.4 + seed * 0.03) * (2.5 + wind * 6);
+  const clothA = pal.terracotta;
+  const clothB = pal.paper;
+  const woodColor = shade(pal.groundDeep, pal.ink, 0.32);
+  const stripeW = width / Math.max(2, stripes);
+
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      {/* Support timber poles */}
+      <line x1={-halfW + 8} y1={4} x2={-halfW + 8} y2={height + 110} stroke={woodColor} strokeWidth={6} strokeLinecap="round" />
+      <line x1={halfW - 8} y1={4} x2={halfW - 8} y2={height + 110} stroke={woodColor} strokeWidth={6} strokeLinecap="round" />
+
+      {/* Directional cast shadow under canopy */}
+      <polygon
+        points={`${-halfW + 6},${height} ${halfW - 6},${height} ${halfW - 6 + light.castX * 26},${height + 34} ${-halfW + 6 + light.castX * 26},${height + 34}`}
+        fill={light.shadowColor}
+        opacity={0.18 + light.intensity * 0.14}
+      />
+
+      {/* Striped canopy */}
+      {Array.from({ length: stripes }, (_, idx) => {
+        const sx = -halfW + idx * stripeW;
+        const ex = sx + stripeW;
+        const sag = Math.sin(t * 2.2 + idx * 0.7) * (1.2 + wind * 2.5);
+        return (
+          <path
+            key={idx}
+            d={`M ${sx} 0 L ${ex} 0 L ${ex + flutter * 0.45} ${height + sag} Q ${(sx + ex) * 0.5 + flutter * 0.45} ${height + 12 + sag} ${sx + flutter * 0.45} ${height + sag} Z`}
+            fill={idx % 2 === 0 ? clothA : clothB}
+            stroke={pal.ink}
+            strokeWidth={1.6}
+            strokeLinejoin="round"
+          />
+        );
+      })}
+
+      {/* Crossbeam pole */}
+      <rect
+        x={-halfW - 6}
+        y={-5}
+        width={width + 12}
+        height={9}
+        rx={3}
+        fill={woodColor}
+        stroke={pal.ink}
+        strokeWidth={1.8}
+      />
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 14. TorchBrazier — Bronze tripod brazier with animated flame & ember wisps
+ * ============================================================================ */
+
+export type TorchBrazierProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  scale?: number;
+  t?: number;
+  seed?: number;
+  glowIntensity?: number;
+  opacity?: number;
+};
+
+export const TorchBrazier: React.FC<TorchBrazierProps> = ({
+  pal,
+  x = 540,
+  y = 850,
+  scale = 1,
+  t = 0,
+  seed = 1511,
+  glowIntensity = 0.85,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const metalBase = shade(pal.groundDeep, pal.ink, 0.42);
+  const metalTrim = pal.saffron;
+  const flicker = Math.sin(t * 8.5 + seed * 0.1) * 4;
+  const scaleFlicker = 1 + Math.sin(t * 11 + seed * 0.2) * 0.08;
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
+      <defs>
+        <radialGradient id={`brazier-halo-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={pal.saffronLight} stopOpacity={0.78 * glowIntensity} />
+          <stop offset="45%" stopColor={pal.saffron} stopOpacity={0.28 * glowIntensity} />
+          <stop offset="100%" stopColor={pal.terracotta} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+
+      <ellipse cx={light.castX * 14} cy={6} rx={24} ry={6} fill={light.shadowColor} opacity={0.32} />
+
+      {/* Warm fire glow halo */}
+      <circle cx={0} cy={-64} r={54 * scaleFlicker} fill={`url(#brazier-halo-${uid})`} />
+
+      {/* Iron tripod legs & bronze bowl */}
+      <line x1={-15} y1={-36} x2={-20} y2={4} stroke={metalBase} strokeWidth={4.5} strokeLinecap="round" />
+      <line x1={15} y1={-36} x2={20} y2={4} stroke={metalBase} strokeWidth={4.5} strokeLinecap="round" />
+      <line x1={0} y1={-34} x2={0} y2={6} stroke={metalBase} strokeWidth={4} strokeLinecap="round" />
+      <path
+        d="M -22 -48 Q 0 -30 22 -48 L 16 -34 Q 0 -24 -16 -34 Z"
+        fill={metalBase}
+        stroke={pal.ink}
+        strokeWidth={2}
+      />
+      <rect x={-24} y={-52} width={48} height={6} rx={2} fill={metalTrim} stroke={pal.ink} strokeWidth={1.6} />
+
+      {/* Animated layered flames */}
+      <path
+        d={`M -12 -52 C -14 -72, ${-6 + flicker * 0.5} -88, ${flicker} -102 C ${8 + flicker * 0.5} -84, 14 -70, 12 -52 Z`}
+        fill={pal.terracotta}
+      />
+      <path
+        d={`M -7 -52 C -8 -66, ${-2 + flicker * 0.4} -78, ${flicker * 0.7} -88 C ${4 + flicker * 0.4} -76, 8 -64, 7 -52 Z`}
+        fill={pal.saffron}
+      />
+      <path
+        d={`M -3 -52 C -3 -60, ${flicker * 0.2} -68, ${flicker * 0.4} -74 C 3 -66, 3 -58, 3 -52 Z`}
+        fill={pal.cream}
+      />
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 15. BirdFlock — Distant soaring birds with phased deterministic wingbeats
+ * ============================================================================ */
+
+export type BirdFlockProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  span?: number;
+  count?: number;
+  t?: number;
+  seed?: number;
+  color?: string;
+  opacity?: number;
+};
+
+export const BirdFlock: React.FC<BirdFlockProps> = ({
+  pal,
+  x = 540,
+  y = 260,
+  span = 260,
+  count = 6,
+  t = 0,
+  seed = 1607,
+  color,
+  opacity = 0.72,
+}) => {
+  const strokeCol = color ?? pal.inkSoft;
+  const birds = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: count }, (_, idx) => {
+      const side = idx === 0 ? 0 : idx % 2 === 1 ? -1 : 1;
+      const tier = Math.ceil(idx / 2);
+      return {
+        dx: side * tier * (span / Math.max(2, count)) + (rand() - 0.5) * 28,
+        dy: tier * 16 + (rand() - 0.5) * 22,
+        scale: 0.65 + rand() * 0.55,
+        phase: rand() * Math.PI * 2,
+        speed: 4.5 + rand() * 2.5,
+      };
+    });
+  }, [count, span, seed]);
+
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      {birds.map((b, idx) => {
+        const wingY = Math.sin(t * b.speed + b.phase) * 7 * b.scale;
+        const bx = b.dx + Math.sin(t * 0.5 + b.phase) * 6;
+        const by = b.dy + Math.cos(t * 0.7 + b.phase) * 4;
+        const w = 13 * b.scale;
+        return (
+          <path
+            key={idx}
+            d={`M ${bx - w} ${by - wingY} Q ${bx - w * 0.45} ${by - Math.abs(wingY) * 0.5 - 4} ${bx} ${by} Q ${bx + w * 0.45} ${by - Math.abs(wingY) * 0.5 - 4} ${bx + w} ${by - wingY}`}
+            fill="none"
+            stroke={strokeCol}
+            strokeWidth={2 * b.scale}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        );
+      })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 16. CrowdBand — Depth-staggered faceless background crowd silhouettes
+ * ============================================================================ */
+
+export type CrowdBandProps = {
+  pal: Palette;
+  y?: number;
+  count?: number;
+  spread?: number;
+  minX?: number;
+  maxX?: number;
+  scale?: number;
+  seed?: number;
+  t?: number;
+  variant?: "pilgrims" | "market" | "council" | "caravan";
+  opacity?: number;
+};
+
+export const CrowdBand: React.FC<CrowdBandProps> = ({
+  pal,
+  y = 820,
+  count = 9,
+  minX = 140,
+  maxX = 940,
+  scale = 0.52,
+  seed = 1709,
+  t = 0,
+  variant = "pilgrims",
+  opacity = 0.88,
+}) => {
+  const light = useLight();
+  const shadowGeo = computeShadowGeometry(light);
+
+  const figures = useMemo(() => {
+    const rand = mulberry32(seed);
+    const items = Array.from({ length: count }, (_, idx) => {
+      const row = idx % 3;
+      const frac = count <= 1 ? 0.5 : idx / (count - 1);
+      const x = minX + frac * (maxX - minX) + (rand() - 0.5) * 46;
+      const rowScale = scale * (0.78 + row * 0.14);
+      const fy = y - (2 - row) * 18 + (rand() - 0.5) * 6;
+      const paletteChoices =
+        variant === "council"
+          ? [pal.inkSoft, pal.terracotta, pal.teal]
+          : variant === "caravan"
+            ? [pal.groundDeep, pal.terracotta, pal.olive]
+            : variant === "market"
+              ? [pal.teal, pal.terracotta, pal.olive, pal.ground]
+              : [pal.paperDeep, pal.cream, pal.olive];
+      return {
+        row,
+        x,
+        y: fy,
+        s: rowScale,
+        robe: paletteChoices[idx % paletteChoices.length],
+        wrap: idx % 2 === 0 ? pal.cream : pal.paperDeep,
+        hasStaff: variant === "caravan" && idx % 3 === 0,
+        phase: rand() * Math.PI * 2,
+      };
+    });
+    return items.sort((a, b) => a.row - b.row);
+  }, [count, minX, maxX, scale, y, seed, variant, pal.cream, pal.ground, pal.groundDeep, pal.inkSoft, pal.olive, pal.paperDeep, pal.teal, pal.terracotta]);
+
+  return (
+    <g opacity={opacity}>
+      {figures.map((fig, idx) => {
+        const sway = Math.sin(t * 1.1 + fig.phase) * 1.4;
+        const figColor = shade(fig.robe, pal.skyBottom, 0.25 + (2 - fig.row) * 0.15);
+        return (
+          <g key={idx} transform={`translate(${fig.x} ${fig.y}) scale(${fig.s})`}>
+            <ellipse
+              cx={shadowGeo.contactOffsetX * 0.45}
+              cy={4}
+              rx={24 * (shadowGeo.contactRx / 40)}
+              ry={6}
+              fill={light.shadowColor}
+              opacity={0.22 + fig.row * 0.06}
+            />
+            <g transform={`translate(${sway} 0)`}>
+              {/* Faceless background figure robe & turban/hood silhouette */}
+              <path
+                d="M -18 -96 C -22 -64, -25 -24, -28 2 L 28 2 C 25 -24, 22 -64, 18 -96 Q 0 -104 -18 -96 Z"
+                fill={figColor}
+                stroke={pal.ink}
+                strokeOpacity={0.5}
+                strokeWidth={2.2}
+              />
+              <circle
+                cx={0}
+                cy={-118}
+                r={14}
+                fill={shade(fig.wrap, pal.skyBottom, 0.2)}
+                stroke={pal.ink}
+                strokeOpacity={0.45}
+                strokeWidth={2}
+              />
+              {fig.hasStaff && (
+                <line x1={22} y1={-124} x2={26} y2={2} stroke={pal.ink} strokeWidth={3} strokeOpacity={0.55} />
+              )}
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+};

@@ -6,6 +6,29 @@ import type { PuppetStyleId, StyleId } from "./styles/types";
 
 export type MotionLevel = "still" | "calm" | "normal" | "lively";
 
+export type WeatherKind =
+  | "none"
+  | "rain"
+  | "sandstorm"
+  | "embers"
+  | "valley-fog"
+  | "noor-petals"
+  | "dawn-rays";
+
+export type WeatherConfig = {
+  kind: WeatherKind;
+  intensity?: number;
+  speed?: number;
+  color?: string;
+};
+
+export type FramingKind =
+  | "none"
+  | "flashback"
+  | "parable"
+  | "dream"
+  | "manuscript-border";
+
 export type LightDir =
   | "left"
   | "right"
@@ -257,6 +280,9 @@ export type BeatDirection = {
   backdrop?: "outdoor" | "indoor";
   light?: LightConfig;
   motion?: MotionLevel;
+  weather?: WeatherConfig;
+  framing?: FramingKind;
+  fgBlur?: number;
   transition?: TransitionDef;
   world?: Partial<WorldState>;
   cam?: CameraDef;
@@ -285,6 +311,9 @@ export type StoryDirection = {
   backdrop?: "outdoor" | "indoor";
   light?: LightConfig;
   motion?: MotionLevel;
+  weather?: WeatherConfig;
+  framing?: FramingKind;
+  fgBlur?: number;
   layout?: "classic" | "reels-safe";
   palette?: Partial<Palette>;
   props?: PropCue[];

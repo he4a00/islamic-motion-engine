@@ -8,12 +8,14 @@ import {
   type BubbleTone,
   type BubbleWord,
   type CameraDef,
+  type FramingKind,
   type LightConfig,
   type MotionLevel,
   type NumericWorldKey,
   type PropCue,
   type StoryDirection,
   type TransitionDef,
+  type WeatherConfig,
   type WorldState,
 } from "./story";
 import { FPS } from "./theme";
@@ -24,11 +26,14 @@ export type {
   BubbleTone,
   BubbleWord,
   CameraDef,
+  FramingKind,
   LightConfig,
   LightDir,
   MotionLevel,
   NumericWorldKey,
   StoryDirection,
+  WeatherConfig,
+  WeatherKind,
   WorldState,
 } from "./story";
 
@@ -46,6 +51,9 @@ export type Beat = {
   backdrop: "outdoor" | "indoor";
   light?: LightConfig;
   motion?: MotionLevel;
+  weather?: WeatherConfig;
+  framing?: FramingKind;
+  fgBlur?: number;
   sceneTransition?: TransitionDef;
   world: WorldState;
   cam: CameraDef;
@@ -256,6 +264,9 @@ export const buildBeats = (
       backdrop: def.backdrop ?? direction.backdrop ?? "outdoor",
       light: def.light,
       motion: def.motion ?? direction.motion,
+      weather: def.weather ?? direction.weather,
+      framing: def.framing ?? direction.framing,
+      fgBlur: def.fgBlur ?? direction.fgBlur,
       sceneTransition: def.transition,
       world,
       props: def.props ?? direction.props,

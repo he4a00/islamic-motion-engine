@@ -35,6 +35,7 @@ import {
   AtmosphereBackdrop,
   AtmosphereForeground,
   LightRigProvider,
+  WeatherOverlay,
   blendResolvedLight,
   resolveLight,
 } from "./kit";
@@ -1297,6 +1298,13 @@ export const Stage: React.FC<Props> = ({
             x={780}
             y={900}
             color={pal.groundDeep}
+          />
+          <WeatherOverlay
+            weather={beat.weather}
+            pal={pal}
+            now={now}
+            uid={uid}
+            base={BASE}
           />
         </g>
 
