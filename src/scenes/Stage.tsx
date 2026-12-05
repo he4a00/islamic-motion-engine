@@ -942,6 +942,35 @@ export const Stage: React.FC<Props> = ({
               />
             </clipPath>
           )}
+          {isTransitioning && activeTransition?.kind === "lanternIris" && (
+            <clipPath id={`trans-clip-${uid}`}>
+              <circle cx="540" cy="480" r={Math.max(1, transProg * 1450)} />
+            </clipPath>
+          )}
+          {isTransitioning && activeTransition?.kind === "horizonWipe" && (
+            <clipPath id={`trans-clip-${uid}`}>
+              <rect
+                x="-120"
+                y={HORIZON - transProg * 980}
+                width="1320"
+                height={Math.max(2, transProg * 1960)}
+              />
+            </clipPath>
+          )}
+          {isTransitioning && activeTransition?.kind === "archReveal" && (
+            <clipPath id={`trans-clip-${uid}`}>
+              {(() => {
+                const half = Math.max(2, transProg * 760);
+                const top = 540 - transProg * 780;
+                const bot = 540 + transProg * 780;
+                return (
+                  <path
+                    d={`M ${540 - half} ${bot} L ${540 - half} 520 Q ${540 - half} ${top + 120} 540 ${top} Q ${540 + half} ${top + 120} ${540 + half} 520 L ${540 + half} ${bot} Z`}
+                  />
+                );
+              })()}
+            </clipPath>
+          )}
         </defs>
 
         <rect x="0" y="0" width="1080" height="1920" fill={pal.paper} />
@@ -1032,17 +1061,24 @@ export const Stage: React.FC<Props> = ({
             {(activeTransition?.kind === "noorIris" ||
               activeTransition?.kind === "inkWash" ||
               activeTransition?.kind === "sandWipe" ||
-              activeTransition?.kind === "cloudPart") && (
+              activeTransition?.kind === "cloudPart" ||
+              activeTransition?.kind === "archReveal" ||
+              activeTransition?.kind === "horizonWipe" ||
+              activeTransition?.kind === "lanternIris") && (
               <>
                 {renderSceneContent(PrevSceneSet, "bg")}
                 <g clipPath={`url(#trans-clip-${uid})`}>
                   {renderSceneContent(SceneSet, "bg")}
                 </g>
-                {activeTransition.kind === "noorIris" && (
+                {(activeTransition.kind === "noorIris" ||
+                  activeTransition.kind === "lanternIris") && (
                   <circle
                     cx="540"
-                    cy="500"
-                    r={Math.max(1, transProg * 1400)}
+                    cy={activeTransition.kind === "lanternIris" ? 480 : 500}
+                    r={Math.max(
+                      1,
+                      transProg * (activeTransition.kind === "lanternIris" ? 1450 : 1400),
+                    )}
                     fill="none"
                     stroke={activeTransition.color ?? "#fef08a"}
                     strokeWidth={18 * (1 - transProg)}

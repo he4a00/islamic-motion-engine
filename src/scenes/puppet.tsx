@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 import { interpolateColors } from "remotion";
-import type { MotionLevel } from "../engine/story";
+import type { MotionLevel, PuppetPropKind } from "../engine/story";
 import { usePuppetStyle, useVisualStyle } from "../engine/styles";
 import { clamp01 } from "../engine/theme";
 import { computeShadowGeometry, useLight } from "./kit/LightRig";
@@ -33,7 +33,7 @@ const Sleeve: React.FC<{
   robe: string;
   sash: string;
   pal: Palette;
-  prop?: "staff" | "sceptre" | "spear" | "scroll" | "chisel" | "tongs" | "hammer" | "none";
+  prop?: PuppetPropKind;
   strokeScale?: number;
   suppressGloss?: boolean;
 }> = ({
@@ -516,7 +516,7 @@ type Props = {
   holdingBaby?: boolean;
   isIblis?: boolean;
   floating?: boolean;
-  prop?: "staff" | "sceptre" | "spear" | "scroll" | "chisel" | "tongs" | "hammer" | "none";
+  prop?: PuppetPropKind;
   isPharaoh?: boolean;
   isNimrod?: boolean;
   isBilqis?: boolean;
@@ -2815,7 +2815,7 @@ export const HoopoePuppet: React.FC<{
   t: number;
   talking?: number;
   floating?: boolean;
-  prop?: "staff" | "sceptre" | "spear" | "scroll" | "chisel" | "tongs" | "hammer" | "none";
+  prop?: PuppetPropKind;
 }> = ({
   pal: _pal,
   x,
@@ -3514,7 +3514,7 @@ export const JinnArtisanPuppet: React.FC<{
   visible?: number;
   t: number;
   talking?: number;
-  prop?: "staff" | "sceptre" | "spear" | "scroll" | "chisel" | "tongs" | "hammer" | "none";
+  prop?: PuppetPropKind;
 }> = ({
   pal: _pal,
   x,

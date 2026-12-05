@@ -2181,3 +2181,396 @@ export const CrowdBand: React.FC<CrowdBandProps> = ({
     </g>
   );
 };
+
+/* ============================================================================
+ * 17. CypressTree — Tapering Mediterranean cypress silhouette with LightRig shadow
+ * ============================================================================ */
+
+export type CypressTreeProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  scale?: number;
+  wind?: number;
+  t?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const CypressTree: React.FC<CypressTreeProps> = ({
+  pal,
+  x = 540,
+  y = 860,
+  scale = 1,
+  wind = 0.25,
+  t = 0,
+  seed = 1801,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const light = useLight();
+  const shadowGeo = computeShadowGeometry(light);
+  const foliageDark = shade(pal.olive, pal.ink, 0.45);
+  const foliageLit = shade(pal.olive, pal.oliveLight, 0.35);
+  const trunk = shade(pal.wood, pal.ink, 0.35);
+  const sway = Math.sin(t * 1.4 + seed * 0.04) * (2 + wind * 6);
+  const litLeft = light.rimSide < 0;
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
+      <defs>
+        <linearGradient
+          id={`cyp-fol-${uid}`}
+          x1={litLeft ? "0" : "1"}
+          y1="0"
+          x2={litLeft ? "1" : "0"}
+          y2="0.4"
+        >
+          <stop offset="0%" stopColor={foliageLit} />
+          <stop offset="55%" stopColor={pal.olive} />
+          <stop offset="100%" stopColor={foliageDark} />
+        </linearGradient>
+      </defs>
+      <ellipse
+        cx={shadowGeo.contactOffsetX * 0.7}
+        cy={5}
+        rx={26}
+        ry={7}
+        fill={light.shadowColor}
+        opacity={0.3}
+      />
+      <rect x={-5} y={-46} width={10} height={46} fill={trunk} stroke={pal.ink} strokeWidth={1.8} />
+      <path
+        d={`M -22 -40 C -30 -95, -24 -168, ${sway} -245 C 24 -168, 30 -95, 22 -40 Q 0 -30 -22 -40 Z`}
+        fill={`url(#cyp-fol-${uid})`}
+        stroke={pal.ink}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M ${litLeft ? -11 : 11} -52 C ${litLeft ? -14 : 14} -112, ${litLeft ? -10 : 10} -170, ${sway * 0.6} -224`}
+        fill="none"
+        stroke={foliageLit}
+        strokeWidth={2.2}
+        opacity={0.48}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 18. WheatField — Sunlit golden seven-ear wheat waves
+ * ============================================================================ */
+
+export type WheatFieldProps = {
+  pal: Palette;
+  y?: number;
+  width?: number;
+  count?: number;
+  height?: number;
+  wind?: number;
+  t?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const WheatField: React.FC<WheatFieldProps> = ({
+  pal,
+  y = 890,
+  width = 1080,
+  count = 32,
+  height = 125,
+  wind = 0.35,
+  t = 0,
+  seed = 1903,
+  opacity = 1,
+}) => {
+  const light = useLight();
+  const stalkCol = shade(pal.saffron, pal.wood, 0.38);
+  const grainCol = shade(pal.saffronLight, pal.saffron, 0.35);
+
+  const stalks = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: count }, (_, idx) => ({
+      x: (idx / Math.max(1, count - 1)) * width + (rand() - 0.5) * 18,
+      h: height * (0.68 + rand() * 0.4),
+      lean: 10 + rand() * 14 + light.castX * 8,
+      phase: rand() * Math.PI * 2 + idx * 0.18,
+    }));
+  }, [count, width, height, seed, light.castX]);
+
+  return (
+    <g transform={`translate(0 ${y})`} opacity={opacity}>
+      {stalks.map((s, idx) => {
+        const sway = Math.sin(t * 1.9 + s.phase) * (5 + wind * 14);
+        const topX = s.x + s.lean + sway;
+        const topY = -s.h;
+        return (
+          <g key={idx}>
+            <path
+              d={`M ${s.x} 0 Q ${s.x + (s.lean + sway) * 0.4} ${-s.h * 0.55} ${topX} ${topY}`}
+              fill="none"
+              stroke={stalkCol}
+              strokeWidth={2.2}
+              strokeLinecap="round"
+            />
+            {[0, 1, 2].map((g) => (
+              <ellipse
+                key={g}
+                cx={topX + g * 4}
+                cy={topY + g * 6}
+                rx={4}
+                ry={7.5}
+                transform={`rotate(22 ${topX + g * 4} ${topY + g * 6})`}
+                fill={grainCol}
+                stroke={stalkCol}
+                strokeWidth={1.1}
+              />
+            ))}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 19. VineTrellis — Timber vineyard arbor draped with foliage & grape clusters
+ * ============================================================================ */
+
+export type VineTrellisProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  wind?: number;
+  t?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const VineTrellis: React.FC<VineTrellisProps> = ({
+  pal,
+  x = 540,
+  y = 860,
+  width = 320,
+  height = 240,
+  wind = 0.25,
+  t = 0,
+  seed = 2005,
+  opacity = 1,
+}) => {
+  const light = useLight();
+  const wood = shade(pal.wood, pal.ink, 0.3);
+  const foliage = pal.olive;
+  const foliageLit = pal.oliveLight;
+  const halfW = width * 0.5;
+  const sway = Math.sin(t * 1.6 + seed * 0.05) * (2 + wind * 5);
+
+  const grapes = useMemo(() => {
+    const rand = mulberry32(seed);
+    return Array.from({ length: 4 }, (_, idx) => ({
+      dx: -halfW * 0.65 + idx * ((width * 0.65) / 1.5) + (rand() - 0.5) * 14,
+      dy: -height + 34 + (idx % 2) * 12,
+      col: idx % 2 === 0 ? pal.grape : pal.grapeLight,
+    }));
+  }, [halfW, width, height, seed, pal.grape, pal.grapeLight]);
+
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      <ellipse cx={-halfW + 12 + light.castX * 8} cy={4} rx={18} ry={5} fill={light.shadowColor} opacity={0.28} />
+      <ellipse cx={halfW - 12 + light.castX * 8} cy={4} rx={18} ry={5} fill={light.shadowColor} opacity={0.28} />
+      <rect x={-halfW + 8} y={-height} width={11} height={height} fill={wood} stroke={pal.ink} strokeWidth={1.8} />
+      <rect x={halfW - 19} y={-height} width={11} height={height} fill={wood} stroke={pal.ink} strokeWidth={1.8} />
+      <rect x={-halfW - 14} y={-height - 10} width={width + 28} height={14} rx={3} fill={wood} stroke={pal.ink} strokeWidth={2} />
+
+      {/* Leaf canopy across arbor roof */}
+      {[-0.36, -0.14, 0.1, 0.34].map((frac, idx) => (
+        <ellipse
+          key={idx}
+          cx={frac * width + sway * 0.4}
+          cy={-height - 4}
+          rx={width * 0.16}
+          ry={24}
+          fill={idx % 2 === 0 ? foliage : foliageLit}
+          stroke={pal.ink}
+          strokeWidth={1.8}
+        />
+      ))}
+
+      {/* Hanging grape clusters */}
+      {grapes.map((c, idx) => (
+        <g key={idx} transform={`translate(${c.dx + sway * 0.5} ${c.dy})`}>
+          <circle cx={-6} cy={0} r={5.5} fill={c.col} stroke={pal.ink} strokeWidth={1.3} />
+          <circle cx={6} cy={0} r={5.5} fill={c.col} stroke={pal.ink} strokeWidth={1.3} />
+          <circle cx={0} cy={8} r={5.5} fill={c.col} stroke={pal.ink} strokeWidth={1.3} />
+          <circle cx={0} cy={17} r={4.5} fill={c.col} stroke={pal.ink} strokeWidth={1.3} />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 20. CrescentHorizon — Luminous crescent moon with radial atmospheric halo
+ * ============================================================================ */
+
+export type CrescentHorizonProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  radius?: number;
+  glow?: number;
+  t?: number;
+  opacity?: number;
+};
+
+export const CrescentHorizon: React.FC<CrescentHorizonProps> = ({
+  pal,
+  x = 760,
+  y = 210,
+  radius = 44,
+  glow = 0.85,
+  t = 0,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const pulse = 1 + Math.sin(t * 0.9) * 0.04;
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity}>
+      <defs>
+        <radialGradient id={`cr-halo-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={pal.cream} stopOpacity={0.72 * glow} />
+          <stop offset="45%" stopColor={pal.saffronLight} stopOpacity={0.28 * glow} />
+          <stop offset="100%" stopColor={pal.saffronLight} stopOpacity={0} />
+        </radialGradient>
+        <mask id={`cr-mask-${uid}`}>
+          <rect x={-radius * 2} y={-radius * 2} width={radius * 4} height={radius * 4} fill="#000000" />
+          <circle cx={0} cy={0} r={radius} fill="#ffffff" />
+          <circle cx={radius * 0.42} cy={-radius * 0.22} r={radius * 0.84} fill="#000000" />
+        </mask>
+      </defs>
+      <circle cx={0} cy={0} r={radius * 3.1 * pulse} fill={`url(#cr-halo-${uid})`} />
+      <circle cx={0} cy={0} r={radius} fill={pal.cream} mask={`url(#cr-mask-${uid})`} />
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 21. StoneColonade — Rhythmic multi-bay historical arched arcade
+ * ============================================================================ */
+
+export type StoneColonadeProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  count?: number;
+  archWidth?: number;
+  archHeight?: number;
+  variant?: "pointed" | "horseshoe" | "round";
+  seed?: number;
+  opacity?: number;
+};
+
+export const StoneColonade: React.FC<StoneColonadeProps> = ({
+  pal,
+  x = 540,
+  y = 770,
+  count = 3,
+  archWidth = 175,
+  archHeight = 250,
+  variant = "pointed",
+  seed = 2107,
+  opacity = 1,
+}) => {
+  const step = archWidth + 32;
+  const startX = x - ((count - 1) * step) / 2;
+
+  return (
+    <g opacity={opacity}>
+      {Array.from({ length: count }, (_, idx) => (
+        <StoneArch
+          key={idx}
+          pal={pal}
+          x={startX + idx * step}
+          y={y}
+          width={archWidth}
+          height={archHeight}
+          spandrelPadding={24}
+          variant={variant}
+          seed={seed + idx * 7}
+        />
+      ))}
+    </g>
+  );
+};
+
+/* ============================================================================
+ * 22. CampfireGlow — Desert stone-ring campfire with warm ground wash
+ * ============================================================================ */
+
+export type CampfireGlowProps = {
+  pal: Palette;
+  x?: number;
+  y?: number;
+  scale?: number;
+  t?: number;
+  seed?: number;
+  opacity?: number;
+};
+
+export const CampfireGlow: React.FC<CampfireGlowProps> = ({
+  pal,
+  x = 540,
+  y = 875,
+  scale = 1,
+  t = 0,
+  seed = 2209,
+  opacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const flicker = Math.sin(t * 9.5 + seed * 0.1) * 4.5;
+  const scalePulse = 1 + Math.sin(t * 12 + seed * 0.2) * 0.08;
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
+      <defs>
+        <radialGradient id={`cf-glow-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={pal.saffronLight} stopOpacity={0.78} />
+          <stop offset="48%" stopColor={pal.saffron} stopOpacity={0.32} />
+          <stop offset="100%" stopColor={pal.terracotta} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <ellipse cx={0} cy={-8} rx={96 * scalePulse} ry={42 * scalePulse} fill={`url(#cf-glow-${uid})`} />
+      {/* Charred timber logs & ring stones */}
+      <line x1={-28} y1={-4} x2={26} y2={6} stroke={pal.wood} strokeWidth={8} strokeLinecap="round" />
+      <line x1={26} y1={-4} x2={-28} y2={6} stroke={shade(pal.wood, pal.ink, 0.35)} strokeWidth={8} strokeLinecap="round" />
+      {[-28, -12, 6, 24].map((sx, idx) => (
+        <ellipse
+          key={idx}
+          cx={sx}
+          cy={8 + (idx % 2) * 3}
+          rx={9}
+          ry={5.5}
+          fill={shade(pal.groundDeep, pal.ink, 0.3)}
+          stroke={pal.ink}
+          strokeWidth={1.5}
+        />
+      ))}
+      <path
+        d={`M -16 0 C -18 -24, ${-8 + flicker * 0.5} -46, ${flicker} -64 C ${10 + flicker * 0.5} -42, 18 -22, 16 0 Z`}
+        fill={pal.terracotta}
+      />
+      <path
+        d={`M -9 0 C -10 -18, ${-3 + flicker * 0.4} -34, ${flicker * 0.7} -48 C ${5 + flicker * 0.4} -32, 10 -16, 9 0 Z`}
+        fill={pal.saffron}
+      />
+      <path
+        d={`M -4 0 C -4 -10, ${flicker * 0.2} -22, ${flicker * 0.4} -30 C 4 -20, 4 -10, 4 0 Z`}
+        fill={pal.cream}
+      />
+    </g>
+  );
+};

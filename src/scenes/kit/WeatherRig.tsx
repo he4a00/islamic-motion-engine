@@ -92,6 +92,45 @@ export const WeatherOverlay: React.FC<WeatherOverlayProps> = ({
     }));
   }, []);
 
+  const snowFlakes = useMemo(() => {
+    const rand = mulberry32(911);
+    return Array.from({ length: 42 }, () => ({
+      x: rand() * 1120,
+      y: rand() * 940,
+      r: 2 + rand() * 3.4,
+      speed: 28 + rand() * 36,
+      drift: 12 + rand() * 22,
+      phase: rand() * Math.PI * 2,
+      o: 0.45 + rand() * 0.45,
+    }));
+  }, []);
+
+  const fireflies = useMemo(() => {
+    const rand = mulberry32(977);
+    return Array.from({ length: 24 }, () => ({
+      x: 70 + rand() * 940,
+      y: base - 320 + rand() * 300,
+      r: 2.2 + rand() * 2.6,
+      swayX: 16 + rand() * 28,
+      swayY: 8 + rand() * 18,
+      phase: rand() * Math.PI * 2,
+      freq: 1.4 + rand() * 2.1,
+    }));
+  }, [base]);
+
+  const sunMotes = useMemo(() => {
+    const rand = mulberry32(1021);
+    return Array.from({ length: 32 }, () => ({
+      x: 80 + rand() * 920,
+      y: 120 + rand() * 740,
+      r: 1.5 + rand() * 2.8,
+      speedY: 8 + rand() * 14,
+      drift: 14 + rand() * 22,
+      phase: rand() * Math.PI * 2,
+      o: 0.32 + rand() * 0.42,
+    }));
+  }, []);
+
   if (!weather || weather.kind === "none") return null;
   const intensity = clamp01(weather.intensity ?? 0.75);
   if (intensity <= 0.01) return null;
@@ -254,6 +293,70 @@ export const WeatherOverlay: React.FC<WeatherOverlayProps> = ({
               fill={idx % 3 === 0 ? accentColor : petalColor}
               opacity={p.o}
               transform={`rotate(${rot} ${x} ${y})`}
+            />
+          );
+        })}
+      </g>
+    );
+  }
+
+  if (weather.kind === "snow") {
+    const snowColor = weather.color ?? pal.cream;
+    return (
+      <g opacity={intensity} style={{ pointerEvents: "none" }}>
+        {snowFlakes.map((f, idx) => {
+          const y = ((f.y + driftT * f.speed) % (base + 20) + (base + 20)) % (base + 20);
+          const x = f.x + Math.sin(driftT * 0.8 + f.phase) * f.drift;
+          return (
+            <circle
+              key={idx}
+              cx={x}
+              cy={y}
+              r={f.r}
+              fill={snowColor}
+              opacity={f.o}
+            />
+          );
+        })}
+      </g>
+    );
+  }
+
+  if (weather.kind === "fireflies") {
+    const glowColor = weather.color ?? pal.saffronLight;
+    return (
+      <g opacity={intensity} style={{ pointerEvents: "none" }}>
+        {fireflies.map((ff, idx) => {
+          const x = ff.x + Math.sin(driftT * 0.75 + ff.phase) * ff.swayX;
+          const y = ff.y + Math.cos(driftT * 0.6 + ff.phase * 1.3) * ff.swayY;
+          const pulse = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(driftT * ff.freq + ff.phase), 2);
+          return (
+            <g key={idx} opacity={pulse}>
+              <circle cx={x} cy={y} r={ff.r * 3.2} fill={glowColor} opacity={0.22} />
+              <circle cx={x} cy={y} r={ff.r} fill={pal.cream} />
+            </g>
+          );
+        })}
+      </g>
+    );
+  }
+
+  if (weather.kind === "sun-motes") {
+    const moteColor = weather.color ?? pal.sunGlow;
+    return (
+      <g opacity={intensity} style={{ pointerEvents: "none" }}>
+        {sunMotes.map((m, idx) => {
+          const y = ((m.y - driftT * m.speedY) % 860 + 860) % 860;
+          const x = m.x + Math.sin(driftT * 0.65 + m.phase) * m.drift;
+          const shimmer = 0.65 + 0.35 * Math.sin(driftT * 2.2 + m.phase);
+          return (
+            <circle
+              key={idx}
+              cx={x}
+              cy={y}
+              r={m.r}
+              fill={idx % 2 === 0 ? pal.cream : moteColor}
+              opacity={m.o * shimmer}
             />
           );
         })}

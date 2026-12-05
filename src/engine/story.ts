@@ -13,7 +13,25 @@ export type WeatherKind =
   | "embers"
   | "valley-fog"
   | "noor-petals"
-  | "dawn-rays";
+  | "dawn-rays"
+  | "snow"
+  | "fireflies"
+  | "sun-motes";
+
+export type PuppetPropKind =
+  | "staff"
+  | "sceptre"
+  | "spear"
+  | "scroll"
+  | "chisel"
+  | "tongs"
+  | "hammer"
+  | "lantern"
+  | "mushaf"
+  | "waterskin"
+  | "crook"
+  | "oliveBranch"
+  | "none";
 
 export type WeatherConfig = {
   kind: WeatherKind;
@@ -114,7 +132,7 @@ export type ActorState = {
   isIblis?: boolean;
   isJinn?: boolean;
   floating?: boolean;
-  prop?: "staff" | "sceptre" | "spear" | "scroll" | "chisel" | "tongs" | "hammer" | "none";
+  prop?: PuppetPropKind;
   isPharaoh?: boolean;
   isNimrod?: boolean;
   isBilqis?: boolean;
@@ -165,7 +183,7 @@ export type ActorDef = {
   isIblis?: boolean;
   isJinn?: boolean;
   floating?: boolean;
-  prop?: "staff" | "sceptre" | "spear" | "scroll" | "chisel" | "tongs" | "hammer" | "none";
+  prop?: PuppetPropKind;
   isPharaoh?: boolean;
   isNimrod?: boolean;
   isBilqis?: boolean;
@@ -235,7 +253,10 @@ export type TransitionKind =
   | "inkWash"
   | "cloudPart"
   | "whipPan"
-  | "parallaxDive";
+  | "parallaxDive"
+  | "archReveal"
+  | "horizonWipe"
+  | "lanternIris";
 
 export type TransitionDef = {
   kind: TransitionKind;
