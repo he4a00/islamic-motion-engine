@@ -4074,7 +4074,13 @@ export const Puppet: React.FC<Props> = ({
   const r2 = mix(from.r2, to.r2, f) + craftForearmR + kneadForearmR;
   const r3 = mix(from.r3, to.r3, f);
   const head = mix(from.head, to.head, f) + headBob + talkHead + craftHeadBob + headTurnDeg;
-  const lean = mix(from.lean, to.lean, f) + craftLean + kneadLean + superviseLean;
+  const elderStaffLean =
+    archetype === "elder" &&
+    (prop === "staff" || prop === "crook") &&
+    (pose === "stand" || pose === "walk" || pose === "listening")
+      ? 3
+      : 0;
+  const lean = mix(from.lean, to.lean, f) + craftLean + kneadLean + superviseLean + elderStaffLean;
 
   const isKneel = kneelAmount > 0.01 || pose === "kneel" || prevPose === "kneel";
   const kneelSquash = 1;
@@ -4089,8 +4095,9 @@ export const Puppet: React.FC<Props> = ({
   const isWoodcutCarved = puppetStyle === "woodcut-carved";
   const isPaperCutout = puppetStyle === "paper-cutout";
 
-  const styleScaleX = isMiniatureFolio ? 0.9 : 1;
-  const styleScaleY = isMiniatureFolio ? 1.12 : 1;
+  const isChildBody = archetype === "child";
+  const styleScaleX = (isMiniatureFolio ? 0.9 : 1) * (isChildBody ? 0.88 : 1);
+  const styleScaleY = (isMiniatureFolio ? 1.12 : 1) * (isChildBody ? 0.82 : 1);
   const poseStyleScaleX = isMiniatureFolio ? 0.94 : 1;
   const poseStyleScaleY = isMiniatureFolio ? 1.06 : 1;
 
@@ -5159,7 +5166,7 @@ export const Puppet: React.FC<Props> = ({
             strokeLinejoin="round"
           />
 
-          <g transform={`translate(${headTurnX} -196) rotate(${head})`}>
+          <g transform={`translate(${headTurnX} -196) rotate(${head})${isChildBody ? " scale(1.16)" : ""}`}>
               {faceLight ? (
                 <g>
                   {isShadowSilhouette && (

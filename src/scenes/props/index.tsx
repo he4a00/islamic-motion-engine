@@ -176,6 +176,14 @@ import {
   HarborBeaconBrazier,
   CrescentCompassDial,
 } from "./expansionPropsV2";
+import {
+  FlyingHoopoeRig,
+  DivingWhaleRig,
+  WalkingSheCamelRig,
+  MarchingAntColumnRig,
+  SoaringRavenRig,
+  CaravanHorizonRig,
+} from "../creatures";
 
 export const PROP_COMPONENTS: Record<string, FC<PropProps>> = {
   column: Column,
@@ -320,6 +328,12 @@ export const PROP_COMPONENTS: Record<string, FC<PropProps>> = {
   scrollShelfBay: ScrollShelfBay,
   harborBeaconBrazier: HarborBeaconBrazier,
   crescentCompassDial: CrescentCompassDial,
+  flyingHoopoeRig: FlyingHoopoeRig,
+  divingWhaleRig: DivingWhaleRig,
+  walkingSheCamelRig: WalkingSheCamelRig,
+  marchingAntColumnRig: MarchingAntColumnRig,
+  soaringRavenRig: SoaringRavenRig,
+  caravanHorizonRig: CaravanHorizonRig,
 };
 
 export type { PropProps };

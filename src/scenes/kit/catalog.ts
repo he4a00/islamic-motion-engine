@@ -1452,6 +1452,48 @@ export const ASSET_CATALOG: readonly AssetCatalogEntry[] = [
     era: "classical",
     tags: ["compass", "navigation", "sundial", "voyage", "brass"],
   },
+  {
+    kind: "flyingHoopoeRig",
+    type: "prop",
+    biome: "oasis",
+    era: "pre-islamic",
+    tags: ["hoopoe", "hudhud", "bird", "sulaiman", "sheba", "creature"],
+  },
+  {
+    kind: "divingWhaleRig",
+    type: "prop",
+    biome: "sea",
+    era: "pre-islamic",
+    tags: ["whale", "yunus", "ocean", "sea", "creature"],
+  },
+  {
+    kind: "walkingSheCamelRig",
+    type: "prop",
+    biome: "desert",
+    era: "pre-islamic",
+    tags: ["camel", "salih", "thamud", "miracle", "creature"],
+  },
+  {
+    kind: "marchingAntColumnRig",
+    type: "prop",
+    biome: "desert",
+    era: "pre-islamic",
+    tags: ["ants", "naml", "sulaiman", "valley", "creature"],
+  },
+  {
+    kind: "soaringRavenRig",
+    type: "prop",
+    biome: "desert",
+    era: "pre-islamic",
+    tags: ["raven", "ghurab", "bird", "habil", "creature"],
+  },
+  {
+    kind: "caravanHorizonRig",
+    type: "prop",
+    biome: "desert",
+    era: "universal",
+    tags: ["caravan", "camels", "travelers", "desert", "horizon"],
+  },
 ];
 
 export const searchAssets = (
