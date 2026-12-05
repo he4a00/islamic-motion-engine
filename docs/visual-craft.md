@@ -54,7 +54,16 @@ All motion on puppets is a pure deterministic function of `frame` and a seeded p
 - **18 Flagship 5-Plane Sets (`src/scenes/sets/`)**: `jannah-rivers`, `cave-hira-dawn`, `ancient-souq-bazaar`, `madinah-courtyard`, `nile-reeds-dawn`, `olive-grove-hillside`, `mountain-caravan-pass`, `mizan-scales-cosmos`, `masjid-mihrab-dawn`, `kaaba-valley-dawn`, `sinai-sacred-valley`, `desert-oasis-palms`, `ship-open-sea-storm`, `house-of-wisdom-library`, `vineyard-two-gardens`, `harvest-wheat-field`, `night-desert-camp`, and `ancient-harbor-quayside` — each implementing 5+ parallax planes plus `pass="fg"`.
 - **WeatherRig FX (`src/scenes/kit/WeatherRig.tsx`)**: Configure `weather?: { kind: "none" | "rain" | "sandstorm" | "embers" | "valley-fog" | "noor-petals" | "dawn-rays" | "snow" | "fireflies" | "sun-motes"; intensity?: number; speed?: number; color?: string }` per beat or story direction.
 - **Framing, Transitions & Foreground Depth Blur (`src/scenes/Stage.tsx`)**: Set `framing?: "none" | "flashback" | "parable" | "dream" | "manuscript-border"`, `fgBlur?: number`, and transitions including `archReveal`, `horizonWipe`, and `lanternIris`.
-- **Asset & Expansion Showcase CLI**: Run `npm run showcase` (Wave 1, 12 frames) or `npm run showcase:v2` (Wave 2, 16 frames) to render visual contact sheets under `out/`.
+- **Asset & Expansion Showcase CLI**: Run `npm run showcase` (Wave 1, 12 frames), `npm run showcase:v2` (Wave 2, 16 frames), or `npm run showcase:v3` (Wave 3, 12 frames) to render visual contact sheets under `out/`.
+
+## 2E. Wave 3 Systems — Ambience, Split-Screen, Creatures, Tajweed & Tooling
+
+- **Halal Nature Soundscape & Auto-Ducking (`src/engine/ambience.ts`, `scripts/generate-ambience.mjs`)**: Generate 6 pure-nature 12-second MP3 loops (`desert-wind`, `ocean-waves`, `gentle-rain`, `night-crickets`, `courtyard-birds`, `campfire-crackle`) into `public/audio/ambience/` via `npm run generate:ambience` and configure `ambience?: { kind, volume?, duckTo?, fadeInSec?, fadeOutSec? }` on `StoryDirection` or `BeatDirection`.
+- **Split-Screen & Spotlight Vignette (`src/scenes/Stage.tsx`)**: Configure `splitScreen?: { rightScene, splitAt?, dividerWidth?, orientation? }` to juxtapose two live worlds side-by-side and `spotlight?: { x, y, radius?, strength? }` for radial visual focus.
+- **6 Animated Creature Rigs (`src/scenes/creatures.tsx`) & Child/Elder Proportions (`src/scenes/puppet.tsx`)**: Use `flyingHoopoeRig`, `divingWhaleRig`, `walkingSheCamelRig`, `marchingAntColumnRig`, `soaringRavenRig`, and `caravanHorizonRig`, plus `archetype: "child" | "elder"` and smooth 10-frame facing flips (`turnScaleX`).
+- **7 Wave 3 Flagship Quranic Sets (`src/scenes/sets/`)**: `ashab-kahf-sun-arc`, live `world.garden`-morphing `barren-cracked-earth`, `al-aqsa-jerusalem-dawn`, `madyan-watering-well`, `egypt-prison-beam`, `yusuf-egypt-granary`, and `yemen-marib-dam`.
+- **Scripture Display Controls (`src/engine/tajweed.ts`, `src/ui/TextOverlay.tsx`)**: Toggle `textDisplay?: { arabicOnly?, tajweed?, showSurahRibbon?, showProgressBar? }` along with optional `introCard` / `outroCard` reflection plates.
+- **Creator Tooling CLI**: Generate story templates (`--template parable|prophet-story|cosmic-reflection|dua`), SRT/VTT captions (`npm run captions -- --id <slug>`), `1280x720` cover thumbnails (`npm run thumb -- --id <slug>`), and amplified FFmpeg pixel diffs (`npm run diff:stills -- --before <dirA> --after <dirB>`).
 
 ## 3. Motion, Camera & Multi-Format Discipline
 

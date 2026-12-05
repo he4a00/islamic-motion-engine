@@ -39,6 +39,11 @@ npm run styles                                   # List all 14 visual styles, 5 
 npm run assets -- --search desert                # Browse reusable SVG sets and props
 npm run showcase                                 # Render 12-frame ExpansionShowcase contact sheet & strips
 npm run showcase:v2                              # Render 16-frame ExpansionShowcaseV2 contact sheet & strips
+npm run showcase:v3                              # Render 12-frame ExpansionShowcaseV3 contact sheet & strips
+npm run generate:ambience                        # Synthesize 6 halal nature soundscape MP3 loops
+npm run captions -- --id luqman-wisdom           # Export SRT & WebVTT caption tracks
+npm run thumb -- --id luqman-wisdom              # Render 1280x720 thumbnail cover card
+npm run diff:stills -- --before a --after b      # Generate side-by-side pixel difference strips
 npm run new-asset -- --type set --name my-set    # Scaffold a pal.*-tokenized set or prop using src/scenes/kit
 npm run new -- --id my-story --surah 103 ...     # Interactive or CLI story creator
 npm run fetch:demo-audio                         # Download safe Al-Husary audio for showcase stories

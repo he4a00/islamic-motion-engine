@@ -10,6 +10,8 @@ import { FPS, HEIGHT, WIDTH } from "./engine/theme";
 import { AssetShowcase } from "./showcase/AssetShowcase";
 import { ExpansionShowcase } from "./showcase/ExpansionShowcase";
 import { ExpansionShowcaseV2 } from "./showcase/ExpansionShowcaseV2";
+import { ExpansionShowcaseV3 } from "./showcase/ExpansionShowcaseV3";
+import { ThumbnailCard, type ThumbnailCardProps } from "./showcase/ThumbnailCard";
 import { STORIES } from "./stories";
 
 export const RemotionRoot: React.FC = () => {
@@ -38,6 +40,23 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={WIDTH}
         height={HEIGHT}
+      />
+      <Composition
+        id="ExpansionShowcaseV3"
+        component={ExpansionShowcaseV3}
+        durationInFrames={12}
+        fps={FPS}
+        width={WIDTH}
+        height={HEIGHT}
+      />
+      <Composition
+        id="ThumbnailCard"
+        component={ThumbnailCard}
+        durationInFrames={1}
+        fps={FPS}
+        width={1280}
+        height={720}
+        defaultProps={{ storyId: "luqman-wisdom" } satisfies ThumbnailCardProps}
       />
       {STORIES.map(({ data, direction }) => (
         <Composition

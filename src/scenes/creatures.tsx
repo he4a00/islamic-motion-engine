@@ -20,7 +20,6 @@ export const FlyingHoopoeRig: FC<PropProps> = ({
   opacity = 1,
   t,
 }) => {
-  const light = useLight();
   const flap = Math.sin(t * 9.5) * 18;
   const glideX = Math.sin(t * 1.4) * 14;
   const glideY = Math.cos(t * 2.1) * 8;
@@ -28,7 +27,6 @@ export const FlyingHoopoeRig: FC<PropProps> = ({
 
   return (
     <g transform={rigTransform(x + glideX, y + glideY, scale, flip)} opacity={opacity}>
-      <ellipse cx={light.castX * 8} cy={52} rx={22} ry={5} fill={light.shadowColor} opacity={0.18} />
       {/* Wing behind */}
       <path
         d={`M -6 -4 Q -24 ${-28 - flap} -46 ${-18 - flap * 1.1} Q -24 2 -6 2 Z`}
@@ -197,14 +195,12 @@ export const SoaringRavenRig: FC<PropProps> = ({
   opacity = 1,
   t,
 }) => {
-  const light = useLight();
   const wingY = Math.sin(t * 6.5) * 16;
   const hoverY = Math.cos(t * 2.2) * 6;
   const ravenBlack = shade(pal.ink, "#0b0d12", 0.65);
 
   return (
     <g transform={rigTransform(x, y + hoverY, scale, flip)} opacity={opacity}>
-      <ellipse cx={light.castX * 8} cy={54} rx={20} ry={4.5} fill={light.shadowColor} opacity={0.18} />
       <path
         d={`M -6 -2 Q -26 ${-28 - wingY} -48 ${-12 - wingY} Q -24 6 -6 4 Z`}
         fill={ravenBlack}

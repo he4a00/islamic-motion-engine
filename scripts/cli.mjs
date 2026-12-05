@@ -136,6 +136,18 @@ if (cmd === "stills") {
   runNode("scripts/render-stills.mjs", rest);
 }
 
+if (cmd === "captions") {
+  runNode("scripts/export-captions.mjs", rest);
+}
+
+if (cmd === "thumb") {
+  runNode("scripts/render-thumbnail.mjs", rest);
+}
+
+if (cmd === "diff-stills") {
+  runNode("scripts/diff-stills.mjs", rest);
+}
+
 if (cmd === "render") {
   const idArg = args.id;
   if (!idArg || args.help === "true") {
@@ -241,5 +253,8 @@ Commands:
   prepare [options]               Prepare Quranic or narration story data & audio
   validate [--id <slug>]          Validate story schemas, audio, craft rules, and scene/prop keys
   stills --id <slug> [--beats]    Render verification stills (--style, --puppet-style, --format)
+  captions --id <slug> [--out]    Export time-synced SRT and WebVTT caption tracks
+  thumb --id <slug> [options]     Render 1280x720 thumbnail cover card
+  diff-stills --before A --after B  Generate side-by-side FFmpeg pixel diff strips
   render --id <slug> [options]    Validate, confirm stills, and render H.264 MP4
 `);

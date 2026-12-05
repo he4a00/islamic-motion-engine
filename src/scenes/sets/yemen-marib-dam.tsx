@@ -54,6 +54,9 @@ export const YemenMaribDamSet: SceneSetComponent = ({
           <stop offset="0%" stopColor={terraceGreen} />
           <stop offset="100%" stopColor={pal.groundDeep} />
         </linearGradient>
+        <clipPath id={`ymd-canal-${uid}`}>
+          <path d={`M 455 ${base - 8} L 625 ${base - 8} L 690 ${base + 210} L 390 ${base + 210} Z`} />
+        </clipPath>
       </defs>
 
       {/* Plane 1: Highland Saba valley sky */}
@@ -91,8 +94,8 @@ export const YemenMaribDamSet: SceneSetComponent = ({
         {/* Flat sluice channels spilling to left and right gardens */}
         <rect x={310} y={horizon - 16} width={36} height={54} fill={pal.water} stroke={pal.ink} strokeWidth={2} />
         <rect x={734} y={horizon - 16} width={36} height={54} fill={pal.water} stroke={pal.ink} strokeWidth={2} />
-        <WaterRipple pal={pal} x={328} y={horizon + 38} width={110} height={14} t={now} waveAmplitude={3} seed={3419} />
-        <WaterRipple pal={pal} x={752} y={horizon + 38} width={110} height={14} t={now} waveAmplitude={3} seed={3421} />
+        <WaterRipple pal={pal} x={295} y={horizon + 38} width={68} height={12} t={now} waveAmplitude={2.4} seed={3419} />
+        <WaterRipple pal={pal} x={718} y={horizon + 38} width={68} height={12} t={now} waveAmplitude={2.4} seed={3421} />
       </g>
 
       {/* Plane 4: Twin lush gardens — right and left terraces */}
@@ -114,7 +117,9 @@ export const YemenMaribDamSet: SceneSetComponent = ({
           strokeWidth={5}
           opacity={0.78}
         />
-        <WaterRipple pal={pal} x={540} y={base + 95} width={190} height={24} t={now} waveAmplitude={2.5} seed={3431} />
+        <g clipPath={`url(#ymd-canal-${uid})`}>
+          <WaterRipple pal={pal} x={430} y={base + 95} width={220} height={24} t={now} waveAmplitude={2.5} seed={3431} />
+        </g>
       </g>
     </g>
   );

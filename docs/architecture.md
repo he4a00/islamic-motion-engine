@@ -11,17 +11,18 @@
   - `fonts.ts`: Cached local TTF loader (`Amiri Quran`, `Amiri`, `Cairo`).
   - `styles/`: 8 visual styles and 5 puppet styles (`types.ts`, `presets.ts`, `context.tsx`, `index.ts`).
 - `src/scenes/` — Visual stage & procedural SVG library:
-  - `Stage.tsx`: Multi-plane 2.5D camera rig, world blending, transitions, auto-atmosphere rig, multi-format viewport mapping, and bubble layers.
-  - `puppet.tsx`: Articulated faceless/Noor-lit character rig with pose blending, 5 puppet rendering styles, and wardrobe resolution.
-  - `puppets/wardrobes.ts`: 8 era-authentic `WardrobePreset` definitions (`hijazi`, `levantine`, `ancient-egypt`, `babylonian`, `bedouin`, `scholar`, `traveler`, `royal`).
-  - `kit/`: Reusable scenic building-block kit (`primitives.tsx` with 9 `pal.*`-tokenized SVG primitives, `AtmosphereRig.tsx` for engine-baked backdrop/foreground depth, `catalog.ts` typed asset catalog).
-  - `sets/`: 80+ reusable SVG environment sets (`src/scenes/sets/index.ts`).
-  - `props/`: 85+ reusable SVG props (`src/scenes/props/index.tsx`).
+  - `Stage.tsx`: Multi-plane 2.5D camera rig, world blending, transitions, split-screen beats, spotlight vignette, auto-atmosphere rig, multi-format viewport mapping, and bubble layers.
+  - `puppet.tsx`: Articulated faceless/Noor-lit character rig with pose blending, 5 puppet rendering styles, child/elder archetype proportions, smooth `turnScaleX` flips, and wardrobe resolution.
+  - `creatures.tsx`: 6 animated Quranic creature rigs (`FlyingHoopoeRig`, `DivingWhaleRig`, `WalkingSheCamelRig`, `MarchingAntColumnRig`, `SoaringRavenRig`, `CaravanHorizonRig`).
+  - `puppets/wardrobes.ts`: 16 era-authentic `WardrobePreset` definitions.
+  - `kit/`: Reusable scenic building-block kit (`primitives.tsx` with 22 `pal.*`-tokenized SVG primitives, `AtmosphereRig.tsx`, `LightRig.tsx`, `WeatherRig.tsx`, `catalog.ts`).
+  - `sets/`: 95+ reusable SVG environment sets (`src/scenes/sets/index.ts`).
+  - `props/`: 100+ reusable SVG props & creature rigs (`src/scenes/props/index.tsx`).
   - `flora.tsx`, `motifs.tsx`, `effects.tsx`, `palette.ts`, `random.ts`.
 - `src/ui/` — Multi-format scripture card (`TextOverlay.tsx` with 8 dividers and vertical/landscape/square layouts), speech/Tafsir bubbles (`Bubble.tsx` with 7 frame styles), and procedural surface grain (`PaperTexture.tsx`).
 - `src/Root.tsx` — Remotion composition registry using dynamic `calculateMetadata` to switch canvas dimensions (`1080x1920`, `1920x1080`, `1080x1080`) from `formatOverride` or `direction.format`.
 - `src/stories/` — Self-contained story directories (`data.json` + `direction.ts`) registered in `src/stories/index.ts`.
-- `scripts/` — Unified CLI (`cli.mjs`) powering `setup`, `new`, `doctor`, `styles`, `assets`, `new-asset`, `compare`, `prepare`, `validate`, `stills`, and `render`.
+- `scripts/` — Unified CLI (`cli.mjs`) powering `setup`, `new` (with `--template`), `doctor`, `styles`, `assets`, `new-asset`, `compare`, `prepare`, `validate`, `stills`, `captions`, `thumb`, `diff-stills`, and `render`, plus `generate-ambience.mjs` and `showcase-assets.mjs`.
 - `packages/create-islamic-motion/` — Zero-dependency `npx create-islamic-motion` project bootstrapper.
 - `mcp/engine/` — Core stdio MCP server exposing 8 tools for AI agents.
 - `extras/social/` — Optional social export, multi-platform upload, and analytics tools.

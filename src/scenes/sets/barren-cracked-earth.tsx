@@ -65,14 +65,17 @@ export const BarrenCrackedEarthSet: SceneSetComponent = ({
   }
 
   const rand = mulberry32(4139);
-  const fissures = Array.from({ length: 16 }, (_, i) => {
-    const x = 60 + i * 64 + (rand() - 0.5) * 28;
-    const y = base - 10 + rand() * 140;
-    const dx1 = (rand() - 0.5) * 56;
-    const dy1 = 36 + rand() * 52;
-    const dx2 = dx1 + (rand() - 0.5) * 44;
-    const dy2 = dy1 + 26 + rand() * 44;
-    return { x, y, dx1, dy1, dx2, dy2 };
+  const fissures = Array.from({ length: 18 }, (_, i) => {
+    const x = 40 + (i % 6) * 185 + (rand() - 0.5) * 55;
+    const y = horizon + 70 + Math.floor(i / 6) * 85 + (rand() - 0.5) * 30;
+    const dir = rand() > 0.5 ? 1 : -1;
+    const dx1 = dir * (28 + rand() * 34);
+    const dy1 = 6 + rand() * 14;
+    const dx2 = dx1 + dir * (24 + rand() * 32);
+    const dy2 = dy1 - 4 + rand() * 14;
+    const bx = dx1 + (rand() - 0.5) * 18;
+    const by = dy1 + 10 + rand() * 14;
+    return { x, y, dx1, dy1, dx2, dy2, bx, by };
   });
 
   const sprouts = Array.from({ length: 24 }, (_, i) => ({
@@ -153,11 +156,11 @@ export const BarrenCrackedEarthSet: SceneSetComponent = ({
         <rect x="-80" y={horizon + 16} width="1240" height={base + 620 - horizon} fill={`url(#bce-ground-${uid})`} />
 
         {crackOpacity > 0.02 && (
-          <g opacity={crackOpacity * 0.75} stroke={pal.ink} strokeWidth={2.2} fill="none" strokeLinecap="round">
+          <g opacity={crackOpacity * 0.55} stroke={pal.ink} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">
             {fissures.map((f, idx) => (
               <path
                 key={idx}
-                d={`M ${f.x} ${f.y} L ${f.x + f.dx1} ${f.y + f.dy1} L ${f.x + f.dx2} ${f.y + f.dy2}`}
+                d={`M ${f.x} ${f.y} L ${f.x + f.dx1} ${f.y + f.dy1} L ${f.x + f.dx2} ${f.y + f.dy2} M ${f.x + f.dx1} ${f.y + f.dy1} L ${f.x + f.bx} ${f.y + f.by}`}
               />
             ))}
           </g>

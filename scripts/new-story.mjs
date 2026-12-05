@@ -41,6 +41,46 @@ const BIOME_DEFAULT_SCENE = {
   mountain: { scene: "mount-sinai-night", backdrop: "outdoor", mood: "night" },
 };
 
+const STORY_TEMPLATES = {
+  parable: {
+    style: "parchment-storybook",
+    puppetStyle: "storybook",
+    biome: "oasis",
+    scene: "barren-cracked-earth",
+    ambience: { kind: "courtyard-birds", volume: 0.14 },
+    framing: "parable",
+    pose: "present",
+  },
+  "prophet-story": {
+    style: "illuminated-manuscript",
+    puppetStyle: "miniature-folio",
+    biome: "desert",
+    scene: "madyan-watering-well",
+    ambience: { kind: "desert-wind", volume: 0.15 },
+    framing: "none",
+    pose: "leanCane",
+  },
+  "cosmic-reflection": {
+    style: "celestial-nocturne",
+    puppetStyle: "shadow-silhouette",
+    biome: "cosmic",
+    scene: "mizan-scales-cosmos",
+    ambience: { kind: "night-crickets", volume: 0.12 },
+    framing: "none",
+    pose: "lookUp",
+  },
+  dua: {
+    style: "ottoman-iznik",
+    puppetStyle: "storybook",
+    biome: "court",
+    scene: "masjid-mihrab-dawn",
+    ambience: { kind: "courtyard-birds", volume: 0.11 },
+    framing: "none",
+    pose: "pray",
+  },
+};
+const TEMPLATE_IDS = Object.keys(STORY_TEMPLATES);
+
 const args = parseArgs(process.argv.slice(2));
 
 if (args.help === "true" || args.h === "true") {
@@ -65,6 +105,7 @@ Options:
   --puppet-style <id>        Puppet style (${PUPPET_STYLE_IDS.join(", ")})
   --format <format>          Video format (${VIDEO_FORMATS.join(", ")})
   --biome <biome>            Primary biome (${BIOME_KINDS.join(", ")})
+  --template <name>          Starter template (${TEMPLATE_IDS.join(", ")})
   --scene <sceneKey>         Override default starter scene set key
   --force                    Overwrite existing direction.ts if present
   --dry-run                  Preview generated direction.ts and registration without writing files
@@ -102,6 +143,19 @@ let style = args.style ?? null;
 let puppetStyle = args["puppet-style"] ?? args.puppetStyle ?? null;
 let format = args.format ?? null;
 let biome = args.biome ?? null;
+const templateId = args.template ? String(args.template).trim() : null;
+if (templateId && !STORY_TEMPLATES[templateId]) {
+  console.error(
+    `Unknown template "${templateId}". Valid templates: ${TEMPLATE_IDS.join(", ")}`,
+  );
+  process.exit(1);
+}
+const tpl = templateId ? STORY_TEMPLATES[templateId] : null;
+if (tpl) {
+  style = style ?? tpl.style;
+  puppetStyle = puppetStyle ?? tpl.puppetStyle;
+  biome = biome ?? tpl.biome;
+}
 
 const needsPrompts =
   !slug || (!audioPath && (!surah || !from));
@@ -220,7 +274,9 @@ if (!BIOME_KINDS.includes(biome)) {
 }
 
 const biomeDefaults = BIOME_DEFAULT_SCENE[biome] ?? BIOME_DEFAULT_SCENE.desert;
-const sceneKey = args.scene ? String(args.scene).trim() : biomeDefaults.scene;
+const sceneKey = args.scene
+  ? String(args.scene).trim()
+  : (tpl?.scene ?? biomeDefaults.scene);
 const backdrop = biomeDefaults.backdrop;
 const mood = biomeDefaults.mood;
 
@@ -312,7 +368,7 @@ const buildDirectionSource = (verses) => {
           x: 540,
           y: 895,
           scale: 0.92,
-          pose: ${idx === 0 ? '"lookUp"' : '"chest"'},
+          pose: ${idx === 0 ? JSON.stringify(tpl?.pose ?? "lookUp") : '"chest"'},
           flip: false,
           chestGlow: 0.45,
         },
@@ -350,7 +406,7 @@ export const ${directionExport}: StoryDirection = {
   format: ${JSON.stringify(format)},
   biome: ${JSON.stringify(biome)},
   backdrop: ${JSON.stringify(backdrop)},
-  layout: "reels-safe",
+  layout: "reels-safe",${tpl?.ambience ? `\n  ambience: ${JSON.stringify(tpl.ambience)},` : ""}${tpl?.framing && tpl.framing !== "none" ? `\n  framing: ${JSON.stringify(tpl.framing)},` : ""}
   actors: ${castExport},
   beats: [
 ${beatsBlocks.join("\n")}

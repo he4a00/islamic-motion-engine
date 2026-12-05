@@ -20,9 +20,11 @@ import { getFfmpegBinaries, parseArgs } from "./lib/pipeline-utils.mjs";
 const args = parseArgs(process.argv.slice(2));
 const compId = args.comp ?? "ExpansionShowcase";
 const defaultOut =
-  compId === "ExpansionShowcaseV2"
-    ? "out/expansion-showcase-v2"
-    : "out/expansion-showcase";
+  compId === "ExpansionShowcaseV3"
+    ? "out/expansion-showcase-v3"
+    : compId === "ExpansionShowcaseV2"
+      ? "out/expansion-showcase-v2"
+      : "out/expansion-showcase";
 const outDir = path.resolve(args.out ?? defaultOut);
 const scale = Number(args.scale ?? 0.5);
 
