@@ -9,6 +9,7 @@ import {
   type BubbleWord,
   type CameraDef,
   type LightConfig,
+  type MotionLevel,
   type NumericWorldKey,
   type PropCue,
   type StoryDirection,
@@ -25,6 +26,7 @@ export type {
   CameraDef,
   LightConfig,
   LightDir,
+  MotionLevel,
   NumericWorldKey,
   StoryDirection,
   WorldState,
@@ -43,6 +45,7 @@ export type Beat = {
   autoAtmosphere?: boolean;
   backdrop: "outdoor" | "indoor";
   light?: LightConfig;
+  motion?: MotionLevel;
   sceneTransition?: TransitionDef;
   world: WorldState;
   cam: CameraDef;
@@ -95,6 +98,7 @@ const baseActor = (def: ActorDef): ActorState => ({
   turban: def.turban,
   facialHair: def.facialHair,
   beardColor: def.beardColor,
+  motion: def.motion,
 });
 
 export const buildBeats = (
@@ -251,6 +255,7 @@ export const buildBeats = (
       autoAtmosphere: def.autoAtmosphere ?? direction.autoAtmosphere,
       backdrop: def.backdrop ?? direction.backdrop ?? "outdoor",
       light: def.light,
+      motion: def.motion ?? direction.motion,
       sceneTransition: def.transition,
       world,
       props: def.props ?? direction.props,

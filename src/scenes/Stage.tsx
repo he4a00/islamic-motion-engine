@@ -634,8 +634,74 @@ export const Stage: React.FC<Props> = ({
       turban: current.turban ?? before.turban,
       facialHair: current.facialHair ?? before.facialHair,
       beardColor: current.beardColor ?? before.beardColor,
+      motion: current.motion ?? before.motion,
     };
   };
+
+  const hashActorId = (id: string): number => {
+    let h = 2166136261;
+    for (let i = 0; i < id.length; i++) {
+      h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+    }
+    return (h >>> 0) + 1;
+  };
+
+  const framesSinceBeatStart = Math.max(0, ((ms - beat.startMs) / 1000) * fps);
+  const actorEntries = [...direction.actors]
+    .map((actor, index) => ({
+      actor,
+      index,
+      state: blended(actor.id),
+    }))
+    .filter(
+      (
+        item,
+      ): item is {
+        actor: (typeof direction.actors)[number];
+        index: number;
+        state: NonNullable<ReturnType<typeof blended>>;
+      } => Boolean(item.state),
+    )
+    .sort((a, b) => a.state.y - b.state.y || a.state.scale - b.state.scale);
+
+  const visibleEntries = actorEntries.filter((item) => item.state.visible > 0.05);
+  const activeDialogueBubble =
+    visibleEntries.length >= 2
+      ? beat.bubbles.find(
+          (b) =>
+            b.speaker !== "narrator" &&
+            ms >= b.startMs &&
+            ms <= b.endMs &&
+            visibleEntries.some((item) => item.actor.id === b.actor),
+        )
+      : undefined;
+  const fallbackTalkingEntry =
+    visibleEntries.length >= 2 && !activeDialogueBubble && !beat.bubble
+      ? (() => {
+          const talkers = visibleEntries.filter((item) => item.state.talking > 0.5);
+          return talkers.length === 1 ? talkers[0] : undefined;
+        })()
+      : undefined;
+  const activeSpeakerId =
+    visibleEntries.length >= 2
+      ? activeDialogueBubble?.actor ??
+        (beat.bubble && visibleEntries.some((item) => item.actor.id === beat.bubble!.actor)
+          ? beat.bubble.actor
+          : fallbackTalkingEntry?.actor.id)
+      : undefined;
+  const activeSpeakerEntry = activeSpeakerId
+    ? visibleEntries.find((item) => item.actor.id === activeSpeakerId)
+    : undefined;
+  const speakerWindowStartMs = activeDialogueBubble?.startMs ?? beat.startMs;
+  const speakerWindowEndMs = activeDialogueBubble?.endMs ?? beat.endMs;
+  const speechElapsedFrames = Math.max(0, ((ms - speakerWindowStartMs) / 1000) * fps);
+  const speechRemainingFrames = Math.max(0, ((speakerWindowEndMs - ms) / 1000) * fps);
+  const turnEase = Easing.inOut(Easing.cubic);
+  const beatHeadTurnWeight =
+    activeSpeakerEntry
+      ? turnEase(clamp01(speechElapsedFrames / 12)) *
+        turnEase(clamp01(speechRemainingFrames / 12))
+      : 0;
 
   const stageCoordScale = isLandscape ? activeMetrics.stageWidth / 1080 : 1;
   const stageCoordOffsetY = isLandscape
@@ -1001,15 +1067,7 @@ export const Stage: React.FC<Props> = ({
 
 
         <g transform={layer(1)}>
-          {[...direction.actors]
-            .map((actor, index) => ({
-              actor,
-              index,
-              state: blended(actor.id),
-            }))
-            .filter((item): item is { actor: (typeof direction.actors)[number]; index: number; state: NonNullable<ReturnType<typeof blended>> } => Boolean(item.state))
-            .sort((a, b) => a.state.y - b.state.y || a.state.scale - b.state.scale)
-            .map(({ actor, index, state }) => {
+          {actorEntries.map(({ actor, index, state }) => {
               const isShipActor = beat.scene === "deluge" && actor.id !== "son";
               const shipSwayX = isShipActor ? Math.sin(now * 1.5) * 4 : 0;
               const shipHeaveY = isShipActor ? Math.cos(now * 1.5) * 6 : 0;
@@ -1024,6 +1082,15 @@ export const Stage: React.FC<Props> = ({
                     ms >= b.startMs &&
                     ms <= b.endMs,
                 );
+              const speakerDeltaX =
+                activeSpeakerEntry && activeSpeakerEntry.actor.id !== actor.id
+                  ? activeSpeakerEntry.state.x - state.x
+                  : 0;
+              const headTurnDir =
+                Math.abs(speakerDeltaX) > 4 ? Math.sign(speakerDeltaX) : 0;
+              const headTurnWeight = headTurnDir !== 0 ? beatHeadTurnWeight : 0;
+              const actorMotion =
+                state.motion ?? actor.motion ?? beat.motion ?? direction.motion ?? "calm";
               const color = (token: string) =>
                 (pal as unknown as Record<string, string>)[token] ?? token;
               return (
@@ -1054,6 +1121,13 @@ export const Stage: React.FC<Props> = ({
                   t={now + index * 2}
                   walking={state.walk}
                   talking={state.talking || isSpeaking ? 1 : 0}
+                  actorSeed={hashActorId(actor.id)}
+                  frame={frame}
+                  fps={fps}
+                  framesSinceBeatStart={framesSinceBeatStart}
+                  motion={actorMotion}
+                  headTurnDir={headTurnDir}
+                  headTurnWeight={headTurnWeight}
                   headwear={actor.headwear}
                   faceLight={actor.faceLight}
                   dustFace={beat.scene === "abasa-ash-faces"}

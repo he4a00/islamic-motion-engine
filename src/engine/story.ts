@@ -4,6 +4,8 @@ import type { WardrobePreset } from "../scenes/puppets/wardrobes";
 import type { BiomeKind, VideoFormat } from "./format";
 import type { PuppetStyleId, StyleId } from "./styles/types";
 
+export type MotionLevel = "still" | "calm" | "normal" | "lively";
+
 export type LightDir =
   | "left"
   | "right"
@@ -104,6 +106,7 @@ export type ActorState = {
   turban?: string;
   facialHair?: string;
   beardColor?: string;
+  motion?: MotionLevel;
 };
 
 export type ActorCue = Partial<ActorState>;
@@ -154,6 +157,7 @@ export type ActorDef = {
   turban?: string;
   facialHair?: string;
   beardColor?: string;
+  motion?: MotionLevel;
 };
 
 export type BeatTrack = {
@@ -252,6 +256,7 @@ export type BeatDirection = {
   autoAtmosphere?: boolean;
   backdrop?: "outdoor" | "indoor";
   light?: LightConfig;
+  motion?: MotionLevel;
   transition?: TransitionDef;
   world?: Partial<WorldState>;
   cam?: CameraDef;
@@ -279,6 +284,7 @@ export type StoryDirection = {
   autoAtmosphere?: boolean;
   backdrop?: "outdoor" | "indoor";
   light?: LightConfig;
+  motion?: MotionLevel;
   layout?: "classic" | "reels-safe";
   palette?: Partial<Palette>;
   props?: PropCue[];

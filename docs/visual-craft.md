@@ -39,6 +39,15 @@ npm run compare -- --id luqman-wisdom --frame 45 --lights left,right
 npm run stills -- --id luqman-wisdom --beats --light-dir left
 ```
 
+## 2C. Puppet Secondary Motion (`src/scenes/puppet.tsx`)
+
+All motion on puppets is a pure deterministic function of `frame` and a seeded per-actor phase from `mulberry32` (zero timers, state, or `Math.random()`, and zero shift to audio/verse/bubble timing):
+
+- **Idle Layer**: ~0.2 Hz sub-percent chest/shoulder breathing scale, ~0.185 Hz robe hem sway, offset-phase sash tail and head-wrap drift, and gentle 1–2° head sway.
+- **Critically Damped Cloth Settle**: When a beat changes an actor's `pose` (`pose !== prevPose`), the robe hem and sash lag behind the body over the opening frames on an analytical critically damped spring so cloth settles naturally without modifying authored pose angles.
+- **Speaker Head-Turn**: In beats with two or more visible actors, silent listeners gently turn their heads toward the active speaker (derived automatically from beat dialogue/bubbles or `talking` state) over ~12 eased frames and return cleanly when the beat ends. `CelestialFaceLight` remains centered and reverent on prophets.
+- **Motion Amplitude Control**: Set `motion?: "still" | "calm" | "normal" | "lively"` on an actor (`ActorDef` / `ActorState`), beat (`BeatDirection`), or story (`StoryDirection`), defaulting to `"calm"` so solemn beats stay dignified and quiet.
+
 ## 3. Motion, Camera & Multi-Format Discipline
 
 - Every beat should pass the Mute Test with a clear `Setup -> Action -> Result` micro-arc.

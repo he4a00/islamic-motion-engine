@@ -1,11 +1,25 @@
 import React, { useId } from "react";
 import { interpolateColors } from "remotion";
+import type { MotionLevel } from "../engine/story";
 import { usePuppetStyle, useVisualStyle } from "../engine/styles";
 import { clamp01 } from "../engine/theme";
 import { computeShadowGeometry, useLight } from "./kit/LightRig";
 import type { Palette } from "./palette";
 import { POSES, type PuppetPose } from "./puppets/poses";
 import { WARDROBE_DEFAULTS, type WardrobePreset } from "./puppets/wardrobes";
+import { mulberry32 } from "./random";
+
+const MOTION_SCALE: Record<MotionLevel, number> = {
+  still: 0.08,
+  calm: 0.55,
+  normal: 1.0,
+  lively: 1.45,
+};
+
+function criticallyDampedResponse(dtSec: number, omega: number): number {
+  if (dtSec <= 0) return 0;
+  return 1 - (1 + omega * dtSec) * Math.exp(-omega * dtSec);
+}
 
 export type { PuppetPose, WardrobePreset };
 
@@ -531,6 +545,13 @@ type Props = {
   turban?: string;
   facialHair?: string;
   beardColor?: string;
+  actorSeed?: number;
+  frame?: number;
+  fps?: number;
+  framesSinceBeatStart?: number;
+  motion?: MotionLevel;
+  headTurnDir?: number;
+  headTurnWeight?: number;
 };
 
 
@@ -3804,6 +3825,13 @@ export const Puppet: React.FC<Props> = ({
   orientation,
   direction,
   archetype: archetypeProp,
+  actorSeed = 17,
+  frame,
+  fps = 30,
+  framesSinceBeatStart = 0,
+  motion = "calm",
+  headTurnDir = 0,
+  headTurnWeight = 0,
 }) => {
   const uid = useId().replace(/:/g, "");
   const visualStyle = useVisualStyle();
@@ -3894,15 +3922,55 @@ export const Puppet: React.FC<Props> = ({
   const to = POSES[pose];
   const f = Math.max(0, Math.min(1, blend));
 
-  const breathe = Math.sin(t * 2.2) * 0.009;
-  const shift = Math.sin(t * 1.1) * 1.6;
-  const headBob = Math.sin(t * 1.7) * 1.1;
+  const motionScale = MOTION_SCALE[motion] ?? 0.55;
+  const safeFps = Math.max(1, fps);
+  const motionTimeSec = frame !== undefined ? frame / safeFps : t;
+
+  const phaseRng = mulberry32((actorSeed ?? 17) + 101);
+  const phaseBreath = phaseRng() * Math.PI * 2;
+  const phaseHem = phaseRng() * Math.PI * 2;
+  const phaseSash = phaseRng() * Math.PI * 2;
+  const phaseWrap = phaseRng() * Math.PI * 2;
+  const phaseHead = phaseRng() * Math.PI * 2;
+
+  // Deterministic secondary motion layer (~0.2 Hz breathing, hem sway, sash/wrap drift, gentle head sway)
+  const breathe = Math.sin(motionTimeSec * Math.PI * 2 * 0.2 + phaseBreath) * 0.0065 * motionScale;
+  const shift = Math.sin(motionTimeSec * Math.PI * 2 * 0.175 + phaseHem) * 1.4 * motionScale;
+  const headBob = Math.sin(motionTimeSec * Math.PI * 2 * 0.16 + phaseHead) * 1.6 * motionScale;
+  const hemSwayX = Math.sin(motionTimeSec * Math.PI * 2 * 0.185 + phaseHem) * 4.2 * motionScale;
+  const sashDriftX = Math.sin(motionTimeSec * Math.PI * 2 * 0.23 + phaseSash) * 2.4 * motionScale;
+  const wrapDriftX = Math.sin(motionTimeSec * Math.PI * 2 * 0.21 + phaseWrap) * 1.9 * motionScale;
+
+  // Critically damped cloth settle on pose change (robe hem & sash lag body by a few frames)
+  const dtBeatSec = Math.max(0, framesSinceBeatStart) / safeFps;
+  const poseChanged = pose !== prevPose;
+  const rawPoseDelta =
+    to.lean - from.lean + (to.r1 - from.r1) * 0.14 + (to.l1 - from.l1) * 0.08;
+  const poseDelta = Math.abs(rawPoseDelta) < 2 ? (rawPoseDelta >= 0 ? 4 : -4) : rawPoseDelta;
+  const hemSettleLag = poseChanged
+    ? Math.max(0, f - criticallyDampedResponse(Math.max(0, dtBeatSec - 3 / safeFps), 9.5))
+    : 0;
+  const sashSettleLag = poseChanged
+    ? Math.max(0, f - criticallyDampedResponse(Math.max(0, dtBeatSec - 4 / safeFps), 8.5))
+    : 0;
+  const settleAmp = Math.max(0.25, motionScale);
+  const settleHemX = Math.max(-14, Math.min(14, -poseDelta * 0.45 * hemSettleLag * settleAmp));
+  const settleSashX = Math.max(-12, Math.min(12, -poseDelta * 0.55 * sashSettleLag * settleAmp));
+  const hemDriftX = hemSwayX + settleHemX;
+  const sashTailOffsetX = sashDriftX + settleSashX;
+
+  // Non-speaking actor turns gently toward speaker over ~12 frames without disturbing CelestialFaceLight
+  const localTurnDir = flip ? -headTurnDir : headTurnDir;
+  const headTurnFactor = Math.max(0, Math.min(1, headTurnWeight)) * Math.max(0.35, Math.min(1.15, motionScale));
+  const headTurnDeg = localTurnDir * (faceLight ? 2.4 : 4.5) * headTurnFactor;
+  const headTurnX = localTurnDir * (faceLight ? 0.9 : 2.6) * headTurnFactor;
+
   const step = walking > 0.5 ? Math.abs(Math.sin(t * 8.2)) : 0;
   const lift = step * 5;
   const swing = walking > 0.5 ? Math.sin(t * 8.2) : 0;
   const talkArm = talking > 0.5 ? Math.sin(t * 7.4) * 7 : 0;
   const talkHead = talking > 0.5 ? Math.sin(t * 8.8) * 2 : 0;
-  const idleArm = Math.sin(t * 1.4) * 1.4;
+  const idleArm = Math.sin(motionTimeSec * 1.4 + phaseSash * 0.5) * 1.3 * motionScale;
 
   // Dynamic Craftsmanship Physics Clocks (For Prophet Dawud weaving interlocking chainmail rings)
   const isCraft = pose === "craft" || prevPose === "craft";
@@ -3938,7 +4006,7 @@ export const Puppet: React.FC<Props> = ({
   const r1 = mix(from.r1, to.r1, f) + talkArm + craftArmR + kneadArmR + superviseStaffArm;
   const r2 = mix(from.r2, to.r2, f) + craftForearmR + kneadForearmR;
   const r3 = mix(from.r3, to.r3, f);
-  const head = mix(from.head, to.head, f) + headBob + talkHead + craftHeadBob;
+  const head = mix(from.head, to.head, f) + headBob + talkHead + craftHeadBob + headTurnDeg;
   const lean = mix(from.lean, to.lean, f) + craftLean + kneadLean + superviseLean;
 
   const isKneel = kneelAmount > 0.01 || pose === "kneel" || prevPose === "kneel";
@@ -4409,7 +4477,7 @@ export const Puppet: React.FC<Props> = ({
         <g opacity={(1 - prostrateProgress) * (1 - faintProgress) * (1 - sitPrayProgress)}>
       <g>
         <g
-          transform={`translate(${shift} ${-lift}) rotate(${lean}) scale(${kneelSpread * styleScaleX} ${kneelSquash * styleScaleY}) scale(1 ${1 + breathe})`}
+          transform={`translate(${shift} ${-lift}) rotate(${lean}) scale(${kneelSpread * styleScaleX} ${kneelSquash * styleScaleY}) scale(${1 + breathe * 0.65} ${1 + breathe})`}
         >
           {/* Back foot (pointing forward in dialogue direction +X) */}
           <path
@@ -4431,13 +4499,13 @@ export const Puppet: React.FC<Props> = ({
           <g transform={`translate(0 ${isKneel ? kneelDrop : 0})`}>
           {/* 3/4 Profile Robe Silhouette (Back drape at -X, Forward Chest at +X) */}
           <path
-            d="M-28 -160
+            d={`M-28 -160
                C-30 -142 -30 -118 -26 -100
-               C-32 -60 -36 -20 -38 14
-               Q-8 20 18 20
-               Q36 20 44 14
-               C42 -20 36 -60 30 -100
-               C34 -118 32 -142 26 -160 Z"
+               C${-32 + hemDriftX * 0.35} -60 ${-36 + hemDriftX * 0.75} -20 ${-38 + hemDriftX} 14
+               Q${-8 + hemDriftX * 0.9} 20 ${18 + hemDriftX * 0.9} 20
+               Q${36 + hemDriftX} 20 ${44 + hemDriftX} 14
+               C${42 + hemDriftX * 0.75} -20 ${36 + hemDriftX * 0.35} -60 30 -100
+               C34 -118 32 -142 26 -160 Z`}
             fill={robeFill}
             stroke={bodyStroke}
             strokeWidth={sw(4)}
@@ -4447,8 +4515,8 @@ export const Puppet: React.FC<Props> = ({
             <path
               d={
                 localRimSide > 0.15
-                  ? "M0 -160 C-6 -140 -10 -120 -24 -100 C-34 -60 -36 -20 -38 14 Q-18 20 0 20 Z"
-                  : "M0 -160 C6 -140 10 -120 24 -100 C34 -60 44 -20 50 12 Q25 24 0 24 Z"
+                  ? `M0 -160 C-6 -140 -10 -120 -24 -100 C${-34 + hemDriftX * 0.35} -60 ${-36 + hemDriftX * 0.75} -20 ${-38 + hemDriftX} 14 Q${-18 + hemDriftX * 0.65} 20 ${hemDriftX * 0.5} 20 Z`
+                  : `M0 -160 C6 -140 10 -120 24 -100 C${34 + hemDriftX * 0.35} -60 ${44 + hemDriftX * 0.75} -20 ${50 + hemDriftX} 12 Q${25 + hemDriftX * 0.65} 24 ${hemDriftX * 0.5} 24 Z`
               }
               fill={shade}
               opacity={isPaperCutout ? "0.14" : "0.35"}
@@ -4465,13 +4533,13 @@ export const Puppet: React.FC<Props> = ({
             >
               {localRimSide > 0.15 && (
                 <>
-                  <path d="M26 -158 C31 -140 33 -118 29 -100 C35 -60 41 -20 43 13" />
+                  <path d={`M26 -158 C31 -140 33 -118 29 -100 C${35 + hemDriftX * 0.35} -60 ${41 + hemDriftX * 0.75} -20 ${43 + hemDriftX} 13`} />
                   <path d="M28 -158 C39 -138 44 -112 42 -86" />
                 </>
               )}
               {localRimSide < -0.15 && (
                 <>
-                  <path d="M-27 -158 C-29 -140 -29 -118 -25 -100 C-31 -60 -35 -20 -37 13" />
+                  <path d={`M-27 -158 C-29 -140 -29 -118 -25 -100 C${-31 + hemDriftX * 0.35} -60 ${-35 + hemDriftX * 0.75} -20 ${-37 + hemDriftX} 13`} />
                   <path d="M-28 -158 C-39 -138 -44 -112 -42 -86" />
                 </>
               )}
@@ -4481,11 +4549,11 @@ export const Puppet: React.FC<Props> = ({
                   {light.dir === "back" && (
                     <>
                       <path
-                        d="M-27 -158 C-29 -140 -29 -118 -25 -100 C-31 -60 -35 -20 -37 13"
+                        d={`M-27 -158 C-29 -140 -29 -118 -25 -100 C${-31 + hemDriftX * 0.35} -60 ${-35 + hemDriftX * 0.75} -20 ${-37 + hemDriftX} 13`}
                         opacity={0.7}
                       />
                       <path
-                        d="M26 -158 C31 -140 33 -118 29 -100 C35 -60 41 -20 43 13"
+                        d={`M26 -158 C31 -140 33 -118 29 -100 C${35 + hemDriftX * 0.35} -60 ${41 + hemDriftX * 0.75} -20 ${43 + hemDriftX} 13`}
                         opacity={0.7}
                       />
                     </>
@@ -4879,14 +4947,14 @@ export const Puppet: React.FC<Props> = ({
             </g>
           )}
           <path
-            d={`M 8 -92 C 14 -70 ${16 + swing * 3} -56 ${14 + swing * 5} -42`}
+            d={`M 8 -92 C 14 -70 ${16 + swing * 3 + sashTailOffsetX * 0.6} -56 ${14 + swing * 5 + sashTailOffsetX} -42`}
             fill="none"
             stroke={sashFill}
             strokeWidth={5}
             strokeLinecap="round"
           />
           <path
-            d={`M 4 -92 C 0 -74 ${-4 - swing * 2} -62 ${-6 - swing * 4} -50`}
+            d={`M 4 -92 C 0 -74 ${-4 - swing * 2 + sashTailOffsetX * 0.5} -62 ${-6 - swing * 4 + sashTailOffsetX * 0.9} -50`}
             fill="none"
             stroke={sashFill}
             strokeWidth={4}
@@ -4894,7 +4962,7 @@ export const Puppet: React.FC<Props> = ({
           />
 
           <path
-            d="M-49 12 Q-25 24 0 24 Q25 24 49 12"
+            d={`M${-49 + hemDriftX} 12 Q${-25 + hemDriftX * 0.9} 24 ${hemDriftX * 0.85} 24 Q${25 + hemDriftX * 0.9} 24 ${49 + hemDriftX} 12`}
             fill="none"
             stroke={sashFill}
             strokeWidth={4}
@@ -4903,28 +4971,28 @@ export const Puppet: React.FC<Props> = ({
           />
 
           <path
-            d="M-20 -92 C-26 -50 -30 -10 -32 12"
+            d={`M-20 -92 C${-26 + hemDriftX * 0.3} -50 ${-30 + hemDriftX * 0.65} -10 ${-32 + hemDriftX * 0.9} 12`}
             fill="none"
             stroke={pal.ink}
             strokeWidth={1.8}
             opacity="0.16"
           />
           <path
-            d="M22 -92 C27 -50 30 -10 32 12"
+            d={`M22 -92 C${27 + hemDriftX * 0.3} -50 ${30 + hemDriftX * 0.65} -10 ${32 + hemDriftX * 0.9} 12`}
             fill="none"
             stroke={pal.ink}
             strokeWidth={1.8}
             opacity="0.16"
           />
           <path
-            d="M-12 -80 C-16 -40 -18 -8 -19 10"
+            d={`M-12 -80 C${-16 + hemDriftX * 0.25} -40 ${-18 + hemDriftX * 0.6} -8 ${-19 + hemDriftX * 0.85} 10`}
             fill="none"
             stroke={pal.ink}
             strokeWidth={1.4}
             opacity="0.1"
           />
           <path
-            d="M14 -80 C17 -40 19 -8 20 10"
+            d={`M14 -80 C${17 + hemDriftX * 0.25} -40 ${19 + hemDriftX * 0.6} -8 ${20 + hemDriftX * 0.85} 10`}
             fill="none"
             stroke={pal.ink}
             strokeWidth={1.4}
@@ -5024,7 +5092,7 @@ export const Puppet: React.FC<Props> = ({
             strokeLinejoin="round"
           />
 
-          <g transform={`translate(0 -196) rotate(${head})`}>
+          <g transform={`translate(${headTurnX} -196) rotate(${head})`}>
               {faceLight ? (
                 <g>
                   {isShadowSilhouette && (
@@ -5075,7 +5143,7 @@ export const Puppet: React.FC<Props> = ({
             {headwear === "turban" && (
               /* Turban hanging scarf draping down the BACK of the neck (-X) */
               <path
-                d={`M -15 -4 C -28 4 ${-24 - swing * 4} 20 ${-18 - swing * 6} 32`}
+                d={`M -15 -4 C -28 4 ${-24 - swing * 4 + wrapDriftX * 0.6} 20 ${-18 - swing * 6 + wrapDriftX} 32`}
                 fill="none"
                 stroke={scarf}
                 strokeWidth={9}
@@ -5353,7 +5421,7 @@ export const Puppet: React.FC<Props> = ({
                   strokeLinecap="round"
                 />
                 <path
-                  d="M -16 -4 C -24 10 -22 26 -16 38"
+                  d={`M -16 -4 C ${-24 + wrapDriftX * 0.45} 10 ${-22 + wrapDriftX * 0.8} 26 ${-16 + wrapDriftX} 38`}
                   fill="none"
                   stroke={wrapFill}
                   strokeWidth={6}
@@ -5413,7 +5481,7 @@ export const Puppet: React.FC<Props> = ({
                 )}
                 {/* Turban rear drape hanging down the back (-X) */}
                 <path
-                  d="M -17 -16 C -30 -12 -33 2 -26 13"
+                  d={`M -17 -16 C ${-30 + wrapDriftX * 0.45} -12 ${-33 + wrapDriftX * 0.8} 2 ${-26 + wrapDriftX} 13`}
                   fill="none"
                   stroke={wrapFill}
                   strokeWidth={9}
