@@ -61,12 +61,17 @@ export const TextOverlay: React.FC<Props> = ({
   const lang = data.lang ?? "ar";
   const verseFont =
     data.kind === "quran"
-      ? style.fonts.quran
+      ? style.fonts.scriptureFont
       : lang === "ar"
         ? style.fonts.arabicBody
         : style.fonts.ui;
   const textDirection = lang === "ar" ? "rtl" : "ltr";
-  const liveFont = lang === "ar" ? style.fonts.arabicBody : style.fonts.ui;
+  const liveFont =
+    data.kind === "quran"
+      ? style.fonts.scriptureFont
+      : lang === "ar"
+        ? style.fonts.arabicBody
+        : style.fonts.ui;
   const footerParts =
     data.kind === "quran"
       ? [
@@ -196,8 +201,8 @@ export const TextOverlay: React.FC<Props> = ({
           position: "absolute",
           left: isReelsSafe ? 64 : 56,
           right: isReelsSafe ? 110 : 56,
-          top: isReelsSafe ? 1172 : 1092,
-          bottom: isReelsSafe ? 135 : 56,
+          top: isReelsSafe ? 1178 : 1098,
+          bottom: isReelsSafe ? 132 : 56,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -584,7 +589,10 @@ export const TextOverlay: React.FC<Props> = ({
             textAlign: "center",
             direction: textDirection,
             opacity: active ? appear : 0,
-            minHeight: isSquare ? 54 : isSidePanel ? 78 : 96,
+            minHeight: isSquare ? 58 : isSidePanel ? 84 : 102,
+            paddingTop: isSquare ? 2 : 6,
+            flexShrink: 0,
+            marginBottom: isSquare ? 4 : 8,
             transform: `translateY(${rise}px)`,
           }}
         >
@@ -593,7 +601,7 @@ export const TextOverlay: React.FC<Props> = ({
               fontFamily: liveFont,
               fontWeight: style.fonts.verseWeight,
               fontSize: liveWordSize,
-              lineHeight: isSquare ? 1.45 : 1.7,
+              lineHeight: isSquare ? 1.48 : 1.72,
               color: textColor,
             }}
           >
@@ -629,10 +637,11 @@ export const TextOverlay: React.FC<Props> = ({
               fontFamily: verseFont,
               fontWeight: style.fonts.verseWeight,
               fontSize: adaptiveVerseSize,
-              lineHeight: isSquare ? 1.6 : 1.85,
+              lineHeight: isSquare ? 1.66 : 1.92,
               color: textColor,
               opacity: isDarkCard ? 0.94 : 0.84,
-              maxWidth: isSidePanel ? cardWidth - 104 : 960,
+              paddingInline: 6,
+              maxWidth: isSidePanel ? cardWidth - 104 : isReelsSafe ? 896 : 950,
             }}
           >
             {verse.words.map((word) => {
@@ -654,14 +663,14 @@ export const TextOverlay: React.FC<Props> = ({
           {verse.english && (
             <div
               style={{
-                marginTop: isSquare ? 6 : 14,
+                marginTop: isSquare ? 8 : 16,
                 textAlign: "center",
                 fontFamily: style.fonts.ui,
                 fontSize: englishSize,
                 lineHeight: 1.45,
                 color: subtextColor,
                 direction: "ltr",
-                maxWidth: isSidePanel ? cardWidth - 110 : 940,
+                maxWidth: isSidePanel ? cardWidth - 110 : isReelsSafe ? 896 : 940,
               }}
             >
               {verse.english}
@@ -716,7 +725,7 @@ export const TextOverlay: React.FC<Props> = ({
           {verse.tafsir && (
             <div
               style={{
-                maxWidth: isSidePanel ? cardWidth - 104 : 960,
+                maxWidth: isSidePanel ? cardWidth - 104 : isReelsSafe ? 896 : 950,
                 textAlign: "center",
                 direction: "rtl",
               }}

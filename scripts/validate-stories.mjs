@@ -425,6 +425,100 @@ const parseBeatActorsBlock = (actorsBlockText) => {
 };
 
 const PUA_RE = /[\uF000-\uF8FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const AR_DIACRITICS_RE = /[\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+
+/**
+ * Estimate whether a verse card's rendered text box fits inside its format safe area
+ * under KFGQPC Uthmanic Script HAFS metrics.
+ */
+const estimateVerseCardOverflow = (verse, format, layout) => {
+  const isSidePanel = format === "landscape";
+  const isSquare = format === "square";
+  const isReelsSafe = !isSidePanel && !isSquare && layout === "reels-safe";
+
+  const safeHeight = isSidePanel
+    ? 1080 - 56 - 48
+    : isSquare
+      ? 440 - 22 - 18
+      : isReelsSafe
+        ? 1920 - 1178 - 132
+        : 1920 - 1098 - 56;
+
+  const boxWidth = isSidePanel
+    ? 780 - 104
+    : isSquare
+      ? 1080 - 104
+      : isReelsSafe
+        ? 896
+        : 950;
+
+  const verseText = verse.text ?? "";
+  const verseLen = verseText.length;
+  const baseVerseSize = verseLen > 160 ? 32 : verseLen > 105 ? 36 : 40;
+  const adaptiveVerseSize = isSquare
+    ? Math.round(baseVerseSize * 0.78)
+    : isSidePanel
+      ? Math.round(baseVerseSize * 0.88)
+      : baseVerseSize;
+
+  const tafsirText = verse.tafsir ?? "";
+  const tafsirLen = tafsirText.length;
+  const baseTafsirSize = tafsirLen > 180 ? 28 : tafsirLen > 120 ? 31 : 34;
+  const adaptiveTafsirSize = isSquare
+    ? Math.round(baseTafsirSize * 0.74)
+    : isSidePanel
+      ? Math.round(baseTafsirSize * 0.86)
+      : baseTafsirSize;
+
+  const liveWordSize = isSquare ? 40 : isSidePanel ? 48 : verseLen > 150 ? 48 : 56;
+  const englishSize = isSquare ? 18 : isSidePanel ? 21 : verseLen > 150 ? 22 : 25;
+  const tafsirLabelSize = isSquare ? 17 : isSidePanel ? 19 : 21;
+  const footerSize = isSquare ? 16 : isSidePanel ? 17 : 19;
+
+  const wrapLines = (text, fontSize, avgAdvanceRatio) => {
+    const clean = String(text || "").trim();
+    if (!clean) return 0;
+    const baseLen = clean.replace(AR_DIACRITICS_RE, "").length;
+    const charsPerLine = Math.max(8, Math.floor(boxWidth / (fontSize * avgAdvanceRatio)));
+    return Math.max(1, Math.ceil(baseLen / charsPerLine));
+  };
+
+  const liveBlockH = Math.max(
+    isSquare ? 58 : isSidePanel ? 84 : 102,
+    liveWordSize * (isSquare ? 1.48 : 1.65) + (isSquare ? 21 : 28) + (isSquare ? 2 : 6),
+  ) + (isSquare ? 4 : 8);
+
+  const arLines = wrapLines(verseText, adaptiveVerseSize, 0.35);
+  const arBlockH = arLines * adaptiveVerseSize * (isSquare ? 1.66 : 1.92);
+
+  const enLines = wrapLines(verse.english, englishSize, 0.42);
+  const enBlockH = enLines > 0 ? (isSquare ? 8 : 16) + enLines * englishSize * 1.45 : 0;
+
+  const dividerH = (isSquare ? 8 : 18) + (isSquare ? 6 : 8);
+
+  const tafsirLines = wrapLines(tafsirText, adaptiveTafsirSize, 0.36);
+  const tafsirH =
+    tafsirLines > 0
+      ? tafsirLabelSize * 1.3 +
+        (isSquare ? 2 : 6) +
+        tafsirLines * adaptiveTafsirSize * (isSquare ? 1.5 : 1.68)
+      : 0;
+
+  const tafsirEnLines = wrapLines(verse.tafsirEnglish, englishSize, 0.42);
+  const tafsirEnH =
+    tafsirEnLines > 0 ? (isSquare ? 4 : 10) + tafsirEnLines * englishSize * 1.45 : 0;
+
+  const footerH = (isSquare ? 6 : 14) + footerSize * 1.3;
+
+  const estimatedHeight = Math.round(
+    liveBlockH + arBlockH + enBlockH + dividerH + tafsirH + tafsirEnH + footerH,
+  );
+  return {
+    estimatedHeight,
+    safeHeight,
+    overflowPx: estimatedHeight - safeHeight,
+  };
+};
 
 let errors = 0;
 let warnings = 0;
@@ -692,6 +786,20 @@ for (const dir of dirs) {
             }
           }
         });
+      }
+    }
+
+    // 4. Verse-card safe-area overflow check (Hafs metrics)
+    const effectiveLayout = /\blayout:\s*["']reels-safe["']/.test(dirSrc)
+      ? "reels-safe"
+      : "classic";
+    for (const v of data.verses ?? []) {
+      const box = estimateVerseCardOverflow(v, effectiveFormat, effectiveLayout);
+      if (box.overflowPx > 0) {
+        console.error(
+          `[ERROR] ${dir} (${v.key}): verse card estimated height ${box.estimatedHeight}px exceeds ${effectiveFormat}/${effectiveLayout} safe area ${box.safeHeight}px (+${box.overflowPx}px)`,
+        );
+        errors++;
       }
     }
 
