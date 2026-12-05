@@ -49,7 +49,13 @@ export type PuppetPose =
   | "holdIron"
   | "supervise"
   | "biteHands"
-  | "plugEars";
+  | "plugEars"
+  | "reading"
+  | "sowing"
+  | "rowing"
+  | "listening"
+  | "gratitude"
+  | "holdingLantern";
 
 export type Angles = {
   l1: number;
@@ -114,4 +120,10 @@ export const POSES: Record<PuppetPose, Angles> = {
   supervise: { l1: -14, l2: 12, l3: 0, r1: -24, r2: 16, r3: 0, head: 6, lean: -4 },
   biteHands: { l1: 30, l2: 142, l3: 10, r1: -30, r2: -142, r3: -10, head: -16, lean: 14 },
   plugEars: { l1: 82, l2: 122, l3: 15, r1: -82, r2: -122, r3: -15, head: -6, lean: 2 },
+  reading: { l1: 34, l2: 46, l3: 10, r1: -36, r2: -46, r3: -10, head: -16, lean: 8 },
+  sowing: { l1: 22, l2: 18, l3: 0, r1: -62, r2: 24, r3: -12, head: -8, lean: 12 },
+  rowing: { l1: -28, l2: 44, l3: 0, r1: -36, r2: 48, r3: 0, head: 2, lean: 16 },
+  listening: { l1: 12, l2: 16, l3: 0, r1: 42, r2: 64, r3: 6, head: -6, lean: 4 },
+  gratitude: { l1: -34, l2: 26, l3: 8, r1: -34, r2: 26, r3: 8, head: 12, lean: -4 },
+  holdingLantern: { l1: 10, l2: 12, l3: 0, r1: -68, r2: -18, r3: 68, head: 4, lean: -2 },
 };

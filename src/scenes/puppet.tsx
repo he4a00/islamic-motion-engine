@@ -179,6 +179,62 @@ const Sleeve: React.FC<{
             <rect x="-9" y="-34" width="18" height="3" fill="#78716c" />
           </g>
         )}
+
+        {side === 1 && prop === "lantern" && (
+          <g transform="translate(4, 14)">
+            <circle cx="0" cy="24" r="26" fill={pal.saffronLight} opacity={0.38} />
+            <line x1="0" y1="-4" x2="0" y2="10" stroke={pal.ink} strokeWidth={2.2} />
+            <path d="M -8 10 L 8 10 L 11 32 L -11 32 Z" fill={pal.saffronLight} stroke={pal.ink} strokeWidth={1.8} />
+            <rect x="-9" y="8" width="18" height="4" rx="1.5" fill={pal.saffron} stroke={pal.ink} strokeWidth={1.4} />
+            <rect x="-11" y="31" width="22" height="4" rx="1.5" fill={pal.saffron} stroke={pal.ink} strokeWidth={1.4} />
+            <circle cx="0" cy="22" r="3.5" fill={pal.cream} />
+          </g>
+        )}
+
+        {side === 1 && prop === "mushaf" && (
+          <g transform="translate(2, 2) rotate(14)">
+            <rect x="-15" y="-12" width="30" height="22" rx="2.5" fill={pal.saffron} stroke={pal.ink} strokeWidth={1.8} />
+            <rect x="-12" y="-10" width="11" height="18" fill={pal.cream} stroke={pal.inkSoft} strokeWidth={1} />
+            <rect x="1" y="-10" width="11" height="18" fill={pal.cream} stroke={pal.inkSoft} strokeWidth={1} />
+            <line x1="-10" y1="-5" x2="-3" y2="-5" stroke={pal.inkSoft} strokeWidth={1.2} />
+            <line x1="3" y1="-5" x2="10" y2="-5" stroke={pal.inkSoft} strokeWidth={1.2} />
+          </g>
+        )}
+
+        {side === 1 && prop === "waterskin" && (
+          <g transform="translate(4, 10) rotate(12)">
+            <path
+              d="M -6 -10 L 6 -10 L 12 6 C 14 20, 6 28, -2 28 C -10 28, -14 18, -10 4 Z"
+              fill={pal.wood}
+              stroke={pal.ink}
+              strokeWidth={1.8}
+            />
+            <line x1="-4" y1="-6" x2="4" y2="-6" stroke={pal.saffron} strokeWidth={2.2} />
+          </g>
+        )}
+
+        {side === 1 && prop === "crook" && (
+          <g transform="translate(0, 8) rotate(-8)">
+            <line x1="0" y1="-88" x2="0" y2="115" stroke={pal.wood} strokeWidth={4.5} strokeLinecap="round" />
+            <path
+              d="M 0 -88 C 0 -106, 20 -106, 20 -88 C 20 -78, 12 -74, 8 -78"
+              fill="none"
+              stroke={pal.wood}
+              strokeWidth={4.5}
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
+        {side === 1 && prop === "oliveBranch" && (
+          <g transform="translate(4, 4) rotate(-26)">
+            <path d="M 0 12 Q 2 -14 8 -38" fill="none" stroke={pal.wood} strokeWidth={2.6} strokeLinecap="round" />
+            <ellipse cx="-5" cy="-10" rx="6" ry="3" transform="rotate(-24 -5 -10)" fill={pal.oliveLight} stroke={pal.ink} strokeWidth={1} />
+            <ellipse cx="10" cy="-18" rx="6" ry="3" transform="rotate(24 10 -18)" fill={pal.olive} stroke={pal.ink} strokeWidth={1} />
+            <ellipse cx="-2" cy="-28" rx="6" ry="3" transform="rotate(-18 -2 -28)" fill={pal.oliveLight} stroke={pal.ink} strokeWidth={1} />
+            <circle cx="8" cy="-36" r="3" fill={pal.olive} stroke={pal.ink} strokeWidth={1} />
+          </g>
+        )}
       </g>
     </g>
   </g>

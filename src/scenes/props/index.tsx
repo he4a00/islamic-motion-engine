@@ -164,6 +164,18 @@ import {
   BrassOilLampStand,
   QuillScrollDesk,
 } from "./expansionProps";
+import {
+  SevenEarWheatSheaf,
+  MihrabStoneNiche,
+  WoodenArkProw,
+  CarvedWellPulley,
+  StoneMilestones,
+  BrassIncenseCenser,
+  PalmDateHarvestBasket,
+  ScrollShelfBay,
+  HarborBeaconBrazier,
+  CrescentCompassDial,
+} from "./expansionPropsV2";
 
 export const PROP_COMPONENTS: Record<string, FC<PropProps>> = {
   column: Column,
@@ -298,6 +310,16 @@ export const PROP_COMPONENTS: Record<string, FC<PropProps>> = {
   caravanCamelRig: CaravanCamelRig,
   brassOilLampStand: BrassOilLampStand,
   quillScrollDesk: QuillScrollDesk,
+  sevenEarWheatSheaf: SevenEarWheatSheaf,
+  mihrabStoneNiche: MihrabStoneNiche,
+  woodenArkProw: WoodenArkProw,
+  carvedWellPulley: CarvedWellPulley,
+  stoneMilestones: StoneMilestones,
+  brassIncenseCenser: BrassIncenseCenser,
+  palmDateHarvestBasket: PalmDateHarvestBasket,
+  scrollShelfBay: ScrollShelfBay,
+  harborBeaconBrazier: HarborBeaconBrazier,
+  crescentCompassDial: CrescentCompassDial,
 };
 
 export type { PropProps };

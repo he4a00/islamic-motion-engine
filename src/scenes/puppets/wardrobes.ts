@@ -10,7 +10,11 @@ export type WardrobePreset =
   | "mariner"
   | "andalusian"
   | "sabaean"
-  | "ascetic";
+  | "ascetic"
+  | "mamluk"
+  | "ottoman"
+  | "maghrebi"
+  | "khorasani";
 
 export type PuppetHeadwear = "hood" | "turban" | "hijab" | "kufi" | "nemes";
 
@@ -158,6 +162,46 @@ export const WARDROBE_DEFAULTS: Record<WardrobePreset, WardrobeDefaults> = {
     wrap: "#d8ccb4",
     headwear: "hood",
     archetype: "shepherd",
+  },
+  mamluk: {
+    id: "mamluk",
+    label: "Mamluk",
+    eraNote: "Cairene layered wool qaba robe in deep slate-teal with wide bronze brocade waistband.",
+    robe: "#1e4b52",
+    sash: "#b45309",
+    wrap: "#f3ead8",
+    headwear: "turban",
+    archetype: "ancientNoble",
+  },
+  ottoman: {
+    id: "ottoman",
+    label: "Ottoman",
+    eraNote: "Classical Anatolian garnet kaftan coat with burnished gold trim and tall scholarly turban.",
+    robe: "#6e2531",
+    sash: "#c8962c",
+    wrap: "#faf5ea",
+    headwear: "turban",
+    archetype: "elder",
+  },
+  maghrebi: {
+    id: "maghrebi",
+    label: "Maghrebi",
+    eraNote: "North African cream wool burnous cloak over indigo tunic with woven Fez-earth belt.",
+    robe: "#ebe4d4",
+    sash: "#3b4f73",
+    wrap: "#d9ccb4",
+    headwear: "hood",
+    archetype: "default",
+  },
+  khorasani: {
+    id: "khorasani",
+    label: "Khorasani",
+    eraNote: "Eastern Persian lapis-indigo outer mantle with saffron-ochre silk sash and folded cap wrap.",
+    robe: "#273b69",
+    sash: "#d49b2a",
+    wrap: "#efe4c8",
+    headwear: "turban",
+    archetype: "elder",
   },
 };
 
