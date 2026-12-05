@@ -9,7 +9,10 @@ export type StyleId =
   | "desert-fresco"
   | "andalusian-mosaic"
   | "cinematic-dusk"
-  | "minimal-calligraphy";
+  | "minimal-calligraphy"
+  | "ottoman-iznik"
+  | "oceanic-ink"
+  | "saharan-gold";
 
 export type PuppetStyleId =
   | "storybook"

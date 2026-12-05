@@ -29,23 +29,29 @@ export const OliveGroveHillsideSet: SceneSetComponent = ({
   const stoneWall = shade(pal.paperDeep, pal.ground, 0.35);
 
   if (pass === "fg") {
+    const leafDark = shade(pal.olive, pal.ink, 0.4);
+    const leafSilver = shade(pal.oliveLight, pal.cream, 0.2);
     return (
       <g transform={layer(1.1)} style={{ pointerEvents: "none" }}>
-        {/* Overhanging silver-green olive branches keeping x:240..840 open */}
-        <path
-          d="M -20 96 C 65 110, 145 155, 205 232 C 140 236, 56 205, -20 220 Z"
-          fill={shade(pal.olive, pal.ink, 0.35)}
-          opacity={0.78}
-        />
-        <path
-          d="M 1100 96 C 1015 110, 935 155, 875 232 C 940 236, 1024 205, 1100 220 Z"
-          fill={shade(pal.olive, pal.ink, 0.35)}
-          opacity={0.78}
-        />
-        <circle cx={96} cy={175} r={5} fill={pal.oliveLight} opacity={0.9} />
-        <circle cx={142} cy={198} r={4.5} fill={pal.oliveLight} opacity={0.9} />
-        <circle cx={984} cy={175} r={5} fill={pal.oliveLight} opacity={0.9} />
-        <circle cx={938} cy={198} r={4.5} fill={pal.oliveLight} opacity={0.9} />
+        {/* Overhanging organic olive branches keeping x:240..840 open */}
+        <g opacity={0.85}>
+          <path d="M -20 92 Q 86 124 196 196" fill="none" stroke={pal.wood} strokeWidth={7} strokeLinecap="round" />
+          <ellipse cx={30} cy={112} rx={54} ry={24} transform="rotate(-12 30 112)" fill={leafDark} />
+          <ellipse cx={98} cy={146} rx={48} ry={21} transform="rotate(18 98 146)" fill={leafSilver} />
+          <ellipse cx={162} cy={178} rx={36} ry={16} transform="rotate(24 162 178)" fill={leafDark} />
+          <ellipse cx={64} cy={164} rx={38} ry={17} transform="rotate(-8 64 164)" fill={leafSilver} />
+        </g>
+        <g opacity={0.85}>
+          <path d="M 1100 92 Q 994 124 884 196" fill="none" stroke={pal.wood} strokeWidth={7} strokeLinecap="round" />
+          <ellipse cx={1050} cy={112} rx={54} ry={24} transform="rotate(12 1050 112)" fill={leafDark} />
+          <ellipse cx={982} cy={146} rx={48} ry={21} transform="rotate(-18 982 146)" fill={leafSilver} />
+          <ellipse cx={918} cy={178} rx={36} ry={16} transform="rotate(-24 918 178)" fill={leafDark} />
+          <ellipse cx={1016} cy={164} rx={38} ry={17} transform="rotate(8 1016 164)" fill={leafSilver} />
+        </g>
+        <circle cx={96} cy={156} r={5} fill={pal.oliveLight} opacity={0.95} />
+        <circle cx={142} cy={184} r={4.5} fill={pal.oliveLight} opacity={0.95} />
+        <circle cx={984} cy={156} r={5} fill={pal.oliveLight} opacity={0.95} />
+        <circle cx={938} cy={184} r={4.5} fill={pal.oliveLight} opacity={0.95} />
       </g>
     );
   }

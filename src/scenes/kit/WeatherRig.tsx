@@ -100,7 +100,7 @@ export const WeatherOverlay: React.FC<WeatherOverlayProps> = ({
 
   if (weather.kind === "rain") {
     const color =
-      weather.color ?? interpolateColors(0.35, [0, 1], [pal.water, pal.inkSoft]);
+      weather.color ?? interpolateColors(0.58, [0, 1], [pal.water, pal.cream]);
     const windDx = (light.castX || -0.35) * 0.25;
     return (
       <g opacity={intensity} style={{ pointerEvents: "none" }}>
@@ -116,20 +116,20 @@ export const WeatherOverlay: React.FC<WeatherOverlayProps> = ({
                 x2={x + d.len * windDx}
                 y2={travel}
                 stroke={color}
-                strokeWidth={1.6}
+                strokeWidth={2}
                 strokeLinecap="round"
-                opacity={d.o}
+                opacity={Math.min(0.85, d.o + 0.26)}
               />
               {idx % 4 === 0 && (
                 <ellipse
                   cx={x}
                   cy={base - 8 + (idx % 3) * 14}
-                  rx={d.splashR * splashPhase}
-                  ry={d.splashR * 0.35 * splashPhase}
+                  rx={d.splashR * splashPhase * 1.3}
+                  ry={d.splashR * 0.42 * splashPhase}
                   fill="none"
                   stroke={color}
-                  strokeWidth={1.1}
-                  opacity={(1 - splashPhase) * 0.45}
+                  strokeWidth={1.3}
+                  opacity={(1 - splashPhase) * 0.68}
                 />
               )}
             </g>

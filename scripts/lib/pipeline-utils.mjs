@@ -10,6 +10,9 @@ export const STYLE_IDS = [
   "andalusian-mosaic",
   "cinematic-dusk",
   "minimal-calligraphy",
+  "ottoman-iznik",
+  "oceanic-ink",
+  "saharan-gold",
 ];
 
 export const PUPPET_STYLE_IDS = [
@@ -60,6 +63,12 @@ export const STYLE_DETAILS = {
     "Warm amber key light, cool slate shadows, high-contrast editorial card",
   "minimal-calligraphy":
     "Clean museum alabaster, whisper-quiet accents, hairline divider",
+  "ottoman-iznik":
+    "Iznik cobalt and turquoise glazes on ivory quartz with gilded rim",
+  "oceanic-ink":
+    "Deep maritime indigo ink wash, seafoam highlights, dark luminous card",
+  "saharan-gold":
+    "Sun-drenched Sahara amber, burnished bronze, warm sand fresco card",
 };
 
 export const PUPPET_STYLE_DETAILS = {

@@ -15,7 +15,7 @@ import {
   type FormatMetrics,
   type VideoFormat,
 } from "../engine/format";
-import type { LightConfig, StoryDirection } from "../engine/story";
+import type { FramingKind, LightConfig, StoryDirection } from "../engine/story";
 import { useVisualStyle } from "../engine/styles";
 import { clamp01, HORIZON } from "../engine/theme";
 import {
@@ -578,7 +578,11 @@ export const Stage: React.FC<Props> = ({
     (beat.cam.dof ?? 0) > 0 && cam.zoom > 1.25
       ? Math.min(5, (cam.zoom - 1.25) * 3.5 * (beat.cam.dof ?? 0))
       : 0;
-  const fgBlur = cam.zoom > 1.32 ? Math.min(3.5, (cam.zoom - 1.32) * 2.8) : 0;
+  const explicitFgBlur = beat.fgBlur ?? direction.fgBlur ?? 0;
+  const fgBlur = Math.max(
+    explicitFgBlur,
+    cam.zoom > 1.32 ? Math.min(3.5, (cam.zoom - 1.32) * 2.8) : 0,
+  );
   const perspTiltY = Math.max(-1.6, Math.min(1.6, cam.x * 0.008));
   const perspTiltX = Math.max(-1.2, Math.min(1.2, -cam.y * 0.008));
 
@@ -1382,6 +1386,70 @@ export const Stage: React.FC<Props> = ({
           background: `radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 58%, ${style.stageGrade.vignette.color} 100%)`,
         }}
       />
+
+      {(() => {
+        const activeFraming: FramingKind =
+          beat.framing ?? direction.framing ?? "none";
+        if (activeFraming === "none") return null;
+        if (activeFraming === "flashback") {
+          return (
+            <div
+              style={{
+                position: "absolute",
+                inset: 16,
+                borderRadius: 28,
+                pointerEvents: "none",
+                border: `2px solid ${pal.saffronLight}`,
+                boxShadow:
+                  "inset 0 0 85px rgba(92, 60, 24, 0.42), inset 0 0 18px rgba(254, 240, 138, 0.25)",
+                opacity: 0.78,
+              }}
+            />
+          );
+        }
+        if (activeFraming === "dream") {
+          const dreamPulse = 0.65 + 0.15 * Math.sin(now * 2.1);
+          return (
+            <div
+              style={{
+                position: "absolute",
+                inset: 12,
+                borderRadius: 36,
+                pointerEvents: "none",
+                boxShadow: `inset 0 0 95px ${pal.skyTop}, inset 0 0 36px ${pal.saffronLight}`,
+                opacity: dreamPulse,
+              }}
+            />
+          );
+        }
+        if (activeFraming === "parable") {
+          return (
+            <div
+              style={{
+                position: "absolute",
+                inset: 18,
+                borderRadius: 12,
+                pointerEvents: "none",
+                border: `1.5px solid ${style.ink.highlightTint}`,
+                boxShadow: `inset 0 0 0 6px rgba(0,0,0,0), inset 0 0 0 7.5px ${style.chrome.cardBorderColor(pal)}`,
+                opacity: 0.55,
+              }}
+            />
+          );
+        }
+        return (
+          <div
+            style={{
+              position: "absolute",
+              inset: 14,
+              pointerEvents: "none",
+              border: `2.5px double ${style.chrome.cardBorderColor(pal)}`,
+              boxShadow: `inset 0 0 0 1px ${style.ink.highlightTint}`,
+              opacity: 0.72,
+            }}
+          />
+        );
+      })()}
 
       {Array.from(new Set([Math.max(0, index - 1), index, Math.min(beats.length - 1, index + 1)])).flatMap(
         (bIdx) =>

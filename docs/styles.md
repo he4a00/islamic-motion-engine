@@ -1,8 +1,8 @@
 # Selectable Visual Styles, Puppet Styles & Era Wardrobes
 
-Islamic Motion Engine supports eight built-in visual styles, five independent puppet rendering styles, and eight era-authentic wardrobe presets. Visual styles are defined in `src/engine/styles/presets.ts`, puppet styles are exposed via `VisualStyleProvider` (`src/engine/styles/context.tsx`), and wardrobes are defined in `src/scenes/puppets/wardrobes.ts`.
+Islamic Motion Engine supports eleven built-in visual styles, five independent puppet rendering styles, and twelve era-authentic wardrobe presets. Visual styles are defined in `src/engine/styles/presets.ts`, puppet styles are exposed via `VisualStyleProvider` (`src/engine/styles/context.tsx`), and wardrobes are defined in `src/scenes/puppets/wardrobes.ts`.
 
-## Built-In Visual Style Presets (8)
+## Built-In Visual Style Presets (11)
 
 | Style ID | Default Puppet Style | Mood & Surface | Typography & Chrome | Best For |
 |---|---|---|---|---|
@@ -14,6 +14,9 @@ Islamic Motion Engine supports eight built-in visual styles, five independent pu
 | `andalusian-mosaic` | `miniature-folio` | Ivory courtyard stucco, emerald zellige, cobalt ceramic tile | Horseshoe-arch divider, double-rule frame, chamfered mosaic-tile bubbles | Andalusian courtyards, gardens, architectural storytelling |
 | `cinematic-dusk` | `shadow-silhouette` | Warm amber key light, cool slate shadows, subtle dark grain | Editorial-bar divider, double-rule frame, high-contrast dark card and frosted bubbles | Documentary reflections, dusk narratives, wide 16:9 releases |
 | `minimal-calligraphy` | `shadow-silhouette` | Ultra-clean museum alabaster (`#f7f4ec`), warm stone accents | Hairline-minimal divider, frameless card, sleek minimal-pill bubbles | Contemplative recitation, typography-forward minimalist videos |
+| `ottoman-iznik` | `miniature-folio` | Cobalt-and-turquoise Iznik glazes over ivory quartz tilework | Horseshoe-arch divider, double-rule frame, mosaic-tile bubbles | Classical scholarly tales, coastal voyages, tiled architecture |
+| `oceanic-ink` | `shadow-silhouette` | Deep maritime indigo ink washes, seafoam rim highlights, dark grain | Soft-mist divider, double-rule frame, dark frosted lower card and bubbles | Night oceans, Prophet Yunus, Musa sea narratives, cosmic balance |
+| `saharan-gold` | `storybook` | Sun-drenched Sahara amber (`#f7ecd2`), burnished bronze trim, warm vellum | Gilded-arch divider, brackets frame, stone fresco plaque bubbles | Desert caravans, Hijazi courtyards, golden-hour prophetic counsel |
 
 ## Independent Puppet Rendering Styles (5)
 
@@ -27,7 +30,7 @@ Every visual style sets a matching default `puppetStyle`, which you can override
 | `woodcut-carved` | Heavy carved ink outlines, crisp flat two-tone relief fills, and graphic shadow hatching |
 | `paper-cutout` | Layered paper-diorama offset drop shadows with crisp matte cardstock edges |
 
-## Era-Authentic Wardrobe Presets (8)
+## Era-Authentic Wardrobe Presets (12)
 
 Set `wardrobe` on any `ActorDef` or per-beat `ActorCue` (`src/scenes/puppets/wardrobes.ts`) to apply historically grounded robe, sash, wrap, headwear, and archetype defaults (explicit actor color fields still override preset values):
 
@@ -39,6 +42,10 @@ Set `wardrobe` on any `ActorDef` or per-beat `ActorCue` (`src/scenes/puppets/war
 - `scholar` — Dignified dark sage jubbah, muted gold trim, full ivory scholar turban
 - `traveler` — Weathered olive-umber wayfarer cloak, leather sash, hooded travel wrap
 - `royal` — Sovereign court robe in deep burgundy with gold brocade sash and ceremonial headwear
+- `mariner` — Red Sea and Indian Ocean seafarer tunic in deep slate-indigo with coarse ochre waist wrap
+- `andalusian` — Classical Cordoban emerald-teal outer robe with saffron brocade sash and crisp ivory turban
+- `sabaean` — Ancient South Arabian terracotta-bronze mantle with lapis sash and cream woven head wrap
+- `ascetic` — Humble undyed camel-wool garment with simple knotted umber cord and hooded travel cloak
 
 ## Selecting Styles, Puppet Styles & Formats
 

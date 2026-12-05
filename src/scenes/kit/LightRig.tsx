@@ -58,6 +58,9 @@ export const STYLE_DEFAULT_LIGHTS: Record<StyleId, Required<LightConfig>> = {
   "andalusian-mosaic": { dir: "right", elevation: 52, warmth: 0.68, intensity: 0.78 },
   "cinematic-dusk": { dir: "left", elevation: 32, warmth: 0.62, intensity: 0.86 },
   "minimal-calligraphy": { dir: "top", elevation: 56, warmth: 0.48, intensity: 0.58 },
+  "ottoman-iznik": { dir: "right", elevation: 50, warmth: 0.7, intensity: 0.8 },
+  "oceanic-ink": { dir: "top", elevation: 40, warmth: 0.24, intensity: 0.82 },
+  "saharan-gold": { dir: "right", elevation: 42, warmth: 0.88, intensity: 0.84 },
 };
 
 const SCENE_LIGHT_HINTS: Record<string, LightConfig> = {

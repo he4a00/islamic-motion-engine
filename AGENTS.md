@@ -9,7 +9,7 @@ Canonical instructions for AI coding agents (Claude Code, Cursor, Antigravity, C
    - Run `npm run new -- --id <slug> --surah <S> --from <A> --to <B>` or `npm run prepare:story -- --surah <S> --from <A> --to <B> --id <slug>` (or `--audio <file> --id <slug> --detect-only` first to detect verses).
 2. **Direction, Visual Style, Puppet Style & Format (`src/stories/<slug>/direction.ts`)**:
    - Design beats anchored to verse/word timings, selecting a visual style (`style?: StyleId`), optional puppet style (`puppetStyle?: PuppetStyleId`), format (`format?: VideoFormat`), biome (`biome?: BiomeKind`), and actor wardrobes (`wardrobe?: WardrobePreset`), or override via CLI (`--style`, `--puppet-style`, `--format`).
-   - Available visual styles (8): `parchment-storybook`, `illuminated-manuscript`, `celestial-nocturne`, `archival-woodblock`, `desert-fresco`, `andalusian-mosaic`, `cinematic-dusk`, `minimal-calligraphy`.
+   - Available visual styles (11): `parchment-storybook`, `illuminated-manuscript`, `celestial-nocturne`, `archival-woodblock`, `desert-fresco`, `andalusian-mosaic`, `cinematic-dusk`, `minimal-calligraphy`, `ottoman-iznik`, `oceanic-ink`, `saharan-gold`.
    - Available puppet styles (5): `storybook`, `miniature-folio`, `shadow-silhouette`, `woodcut-carved`, `paper-cutout`.
    - Available video formats (3): `vertical` (`1080x1920`), `landscape` (`1920x1080`), `square` (`1080x1080`).
    - Available biomes (8): `desert`, `oasis`, `court`, `night-city`, `cave`, `sea`, `cosmic`, `mountain`.
@@ -35,8 +35,9 @@ Canonical instructions for AI coding agents (Claude Code, Cursor, Antigravity, C
 ```bash
 npm run setup                                    # Interactive onboarding wizard (doctor, styles, demo audio)
 npm run doctor                                   # Verify Node, FFmpeg, fonts, showcase stories
-npm run styles                                   # List all 8 visual styles, 5 puppet styles, 3 formats, 8 biomes
+npm run styles                                   # List all 11 visual styles, 5 puppet styles, 3 formats, 8 biomes
 npm run assets -- --search desert                # Browse reusable SVG sets and props
+npm run showcase                                 # Render 12-frame ExpansionShowcase contact sheet & strips
 npm run new-asset -- --type set --name my-set    # Scaffold a pal.*-tokenized set or prop using src/scenes/kit
 npm run new -- --id my-story --surah 103 ...     # Interactive or CLI story creator
 npm run fetch:demo-audio                         # Download safe Al-Husary audio for showcase stories

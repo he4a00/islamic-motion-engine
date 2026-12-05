@@ -74,46 +74,46 @@ export const NileReedsDawnSet: SceneSetComponent = ({
       {/* Plane 2: Pre-Islamic Egyptian sandstone pylons & palms across the river */}
       <g transform={layer(0.32)}>
         <path
-          d={`M -60 ${horizon + 20} Q 340 ${horizon - 28} 720 ${horizon - 10} T 1140 ${horizon + 15} L 1140 ${horizon + 120} L -60 ${horizon + 120} Z`}
+          d={`M -60 ${horizon - 18} Q 340 ${horizon - 64} 720 ${horizon - 44} T 1140 ${horizon - 20} L 1140 ${horizon + 80} L -60 ${horizon + 80} Z`}
           fill={pal.hillFar}
         />
         {/* Trapezoidal Pharaonic Pylon Pair & Obelisk */}
-        <g transform={`translate(730 ${horizon - 6})`} opacity={0.78}>
+        <g transform={`translate(780 ${horizon - 32})`} opacity={0.82}>
           <polygon points="-74,0 -58,-112 -18,-112 -6,0" fill={pylonCol} stroke={pal.inkSoft} strokeWidth={1.8} />
           <polygon points="6,0 18,-112 58,-112 74,0" fill={pylonCol} stroke={pal.inkSoft} strokeWidth={1.8} />
           <rect x="-12" y="-76" width="24" height="76" fill={shade(pal.groundDeep, pal.ink, 0.4)} />
-          <polygon points="-104,0 -100,-128 -95,-144 -90,-128 -86,0" fill={shade(pylonCol, pal.saffron, 0.2)} stroke={pal.inkSoft} strokeWidth={1.5} />
+          <polygon points="-104,0 -100,-128 -95,-144 -90,-128 -86,0" fill={shade(pal.saffron, pylonCol, 0.4)} stroke={pal.inkSoft} strokeWidth={1.5} />
         </g>
-        <PalmCluster pal={pal} x={210} y={horizon + 6} count={3} scale={0.88} wind={world.wind + 0.22} t={now} opacity={0.8} seed={315} />
+        <PalmCluster pal={pal} x={210} y={horizon - 22} count={3} scale={0.88} wind={world.wind + 0.22} t={now} opacity={0.8} seed={315} />
         <BirdFlock pal={pal} x={430} y={235} span={220} count={5} t={now} seed={317} opacity={0.62} />
       </g>
 
       {/* Plane 3: Shimmering Nile water channel */}
       <g transform={layer(0.55)}>
-        <rect x="-80" y={horizon - 12} width="1240" height={240} fill={`url(#nrd-river-${uid})`} />
-        <WaterRipple pal={pal} x={165} y={horizon + 42} width={310} height={64} t={now} seed={320} />
-        <WaterRipple pal={pal} x={600} y={horizon + 75} width={280} height={64} t={now} seed={321} />
+        <rect x="-80" y={horizon - 34} width="1240" height={240} fill={`url(#nrd-river-${uid})`} />
+        <WaterRipple pal={pal} x={170} y={horizon + 12} width={340} height={64} t={now} seed={320} />
+        <WaterRipple pal={pal} x={560} y={horizon + 34} width={320} height={64} t={now} seed={321} />
       </g>
 
       {/* Plane 4: Foreground muddy riverbank & actor terrace */}
       <g transform={layer(0.76)}>
         <path
-          d={`M -60 ${base - 88} Q 290 ${base - 118} 540 ${base - 92} T 1140 ${base - 84} L 1140 ${base + 260} L -60 ${base + 260} Z`}
+          d={`M -60 ${base - 44} Q 290 ${base - 68} 540 ${base - 48} T 1140 ${base - 42} L 1140 ${base + 260} L -60 ${base + 260} Z`}
           fill={mudBank}
           stroke={pal.inkSoft}
           strokeOpacity={0.4}
           strokeWidth={2}
         />
         <path
-          d={`M -40 ${base - 32} Q 280 ${base - 56} 540 ${base - 36} T 1120 ${base - 28} L 1120 ${base + 260} L -40 ${base + 260} Z`}
+          d={`M -40 ${base - 12} Q 280 ${base - 30} 540 ${base - 16} T 1120 ${base - 10} L 1120 ${base + 260} L -40 ${base + 260} Z`}
           fill={shade(pal.ground, mudBank, 0.38)}
         />
       </g>
 
       {/* Plane 5: Midground riverbank reed clumps */}
       <g transform={layer(0.95)}>
-        <PapyrusReeds pal={pal} x={185} y={base - 38} width={110} count={6} height={135} wind={world.wind + 0.25} t={now} seed={330} opacity={0.86} />
-        <PapyrusReeds pal={pal} x={895} y={base - 34} width={110} count={6} height={135} wind={world.wind + 0.25} t={now} seed={331} opacity={0.86} />
+        <PapyrusReeds pal={pal} x={185} y={base - 18} width={110} count={6} height={135} wind={world.wind + 0.25} t={now} seed={330} opacity={0.86} />
+        <PapyrusReeds pal={pal} x={895} y={base - 14} width={110} count={6} height={135} wind={world.wind + 0.25} t={now} seed={331} opacity={0.86} />
       </g>
     </g>
   );

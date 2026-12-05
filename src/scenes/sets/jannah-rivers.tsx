@@ -29,23 +29,29 @@ export const JannahRiversSet: SceneSetComponent = ({
   const light = useLight();
 
   if (pass === "fg") {
+    const fgLeafDark = shade(pal.olive, pal.ink, 0.45);
+    const fgLeafMid = shade(pal.olive, pal.ink, 0.25);
     return (
       <g transform={layer(1.1)} style={{ pointerEvents: "none" }}>
-        {/* Left & right framing garden boughs keeping central actor zone x:240..840 open */}
-        <path
-          d="M -20 112 C 45 96, 125 132, 185 210 C 122 216, 52 192, -20 220 Z"
-          fill={shade(pal.olive, pal.ink, 0.42)}
-          opacity={0.78}
-        />
-        <path
-          d="M 1100 118 C 1030 104, 955 138, 898 214 C 958 218, 1025 196, 1100 224 Z"
-          fill={shade(pal.olive, pal.ink, 0.42)}
-          opacity={0.78}
-        />
-        <ellipse cx={68} cy={176} rx={8} ry={11} fill={pal.saffron} opacity={0.85} />
-        <ellipse cx={128} cy={196} rx={7} ry={10} fill={pal.date} opacity={0.85} />
-        <ellipse cx={1008} cy={180} rx={8} ry={11} fill={pal.saffron} opacity={0.85} />
-        <ellipse cx={952} cy={198} rx={7} ry={10} fill={pal.grape} opacity={0.85} />
+        {/* Layered organic garden foliage boughs keeping central actor zone x:240..840 open */}
+        <g opacity={0.84}>
+          <path d="M -20 90 Q 90 120 198 192" fill="none" stroke={pal.wood} strokeWidth={8} strokeLinecap="round" />
+          <ellipse cx={28} cy={112} rx={58} ry={28} transform="rotate(-14 28 112)" fill={fgLeafDark} />
+          <ellipse cx={96} cy={142} rx={52} ry={24} transform="rotate(18 96 142)" fill={fgLeafMid} />
+          <ellipse cx={162} cy={176} rx={38} ry={18} transform="rotate(24 162 176)" fill={fgLeafDark} />
+          <ellipse cx={58} cy={166} rx={42} ry={20} transform="rotate(-8 58 166)" fill={fgLeafMid} />
+        </g>
+        <g opacity={0.84}>
+          <path d="M 1100 90 Q 990 120 882 192" fill="none" stroke={pal.wood} strokeWidth={8} strokeLinecap="round" />
+          <ellipse cx={1052} cy={112} rx={58} ry={28} transform="rotate(14 1052 112)" fill={fgLeafDark} />
+          <ellipse cx={984} cy={142} rx={52} ry={24} transform="rotate(-18 984 142)" fill={fgLeafMid} />
+          <ellipse cx={918} cy={176} rx={38} ry={18} transform="rotate(-24 918 176)" fill={fgLeafDark} />
+          <ellipse cx={1022} cy={166} rx={42} ry={20} transform="rotate(8 1022 166)" fill={fgLeafMid} />
+        </g>
+        <ellipse cx={68} cy={156} rx={7} ry={10} fill={pal.saffron} opacity={0.9} />
+        <ellipse cx={128} cy={182} rx={6.5} ry={9.5} fill={pal.date} opacity={0.9} />
+        <ellipse cx={1012} cy={156} rx={7} ry={10} fill={pal.saffron} opacity={0.9} />
+        <ellipse cx={952} cy={182} rx={6.5} ry={9.5} fill={pal.grape} opacity={0.9} />
 
         {/* Lower corner lush riverbank ferns */}
         <path
